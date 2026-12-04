@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lindevik bibliotek</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap">
+<style>
+/* VOICE  vennlig, rolig og tydelig som en god bibliotekar
+   IDEA   en lånekvittering og en bokhylle i lomma
+   PICTURE telefonen selv med chat og bokomslag som bærende bilde
+   COLOUR rolig nordisk minimalisme: varmhvit bunn og skoggrønne detaljer, med en varm gyllen aksent
+   TYPE   Arimo for tekst og Fraunces for boktitler
+   LAYOUT mobil med bunnmeny og presentasjonspanel ved siden av på stor skjerm */
+:root{color-scheme:light dark;
+--plum:#2B4636;--coral:#D9A94E;
+--stage:light-dark(#F4EFE3,#12140F);
+--bg:light-dark(#FBF8F1,#161913);
+--surface:light-dark(#FFFFFF,#1E231C);
+--s2:light-dark(#F0EAD9,#242B22);
+--ink:light-dark(#262420,#ECE8DE);
+--muted:light-dark(#746C5E,#A6A696);
+--line:light-dark(#E6DFCD,#333B30);
+--accent:light-dark(#2B4636,#8FC39F);
+--accent-ink:light-dark(#FFFFFF,#14231A);
+--open:light-dark(#2F7A54,#7FD6B4);
+--openbg:light-dark(#E1F0E3,#173328);
+--warn:light-dark(#A1491F,#F0A479);
+--warnbg:light-dark(#F7E7DA,#3D2420);
+--focus:light-dark(#0E7490,#6FD1E8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--stage);color:var(--ink);font:16px/1.5 Arimo,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.stage{min-height:100vh;display:flex;justify-content:center;align-items:center;gap:56px;padding:24px}
+.phone{flex:none;width:400px;height:min(860px,calc(100vh - 48px));border-radius:48px;background:#15170f;padding:11px;box-shadow:0 30px 60px -20px rgba(30,34,26,.4)}
+.screen{position:relative;height:100%;border-radius:38px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column}
+main{flex:1;overflow-y:auto;overscroll-behavior:contain}
+main.nochrome{overflow:hidden}
+.pad{padding:18px}
+h1,h2,h3{margin:0;line-height:1.15;text-wrap:balance}
+.serif{font-family:Fraunces,Georgia,serif}
+.hero{background:var(--plum);color:#fff;padding:26px 18px 22px}
+.hero small{display:block;opacity:.8;font-size:14px}
+.hero h1{font-size:30px;margin:2px 0 16px}
+.ask{display:flex;align-items:center;gap:8px;background:#fff;border-radius:999px;padding:6px 6px 6px 16px;box-shadow:0 6px 18px -8px rgba(0,0,0,.5)}
+.ask input{flex:1;border:0;background:none;color:#262420;font-size:16px;padding:8px 0;outline:none}
+.ask button,.composer button{width:44px;height:44px;border-radius:50%;border:0;background:var(--coral);color:#2B4636;display:grid;place-items:center;flex:none}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 2px;scrollbar-width:none}
+.chip{flex:none;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;border-radius:999px;padding:9px 14px;font-size:14px;min-height:40px}
+.chips.light .chip{border-color:var(--line);background:var(--surface);color:var(--ink)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.label{font-size:13px;color:var(--muted);margin:0 0 6px;font-weight:600}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.notice{background:var(--warnbg);border:0;color:var(--ink)}
+.notice h3{font-size:16px;color:var(--warn)}
+.notice p{margin:6px 0 0;font-size:15px}
+.link{background:none;border:0;padding:6px 0;color:var(--accent);font-weight:700;text-decoration:underline;text-underline-offset:3px;font-size:15px}
+.seg{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto;scrollbar-width:none}
+.seg button{flex:none;border:1px solid var(--line);background:var(--s2);border-radius:999px;padding:8px 13px;font-size:14px;min-height:40px}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.status{display:flex;align-items:center;gap:10px}
+.dot{width:12px;height:12px;border-radius:50%;flex:none;background:var(--warn)}
+.dot.on{background:var(--open)}
+.big{font-size:20px;font-weight:700}
+.muted{color:var(--muted)}
+.sm{font-size:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border-radius:14px;border:1px solid var(--line);background:var(--surface);font-weight:700;font-size:16px}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.full{width:100%}
+.btn.sm{min-height:40px;font-size:14px;padding:0 14px;border-radius:12px}
+.shelf{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px;scrollbar-width:none}
+.shelf button{flex:none;width:112px;scroll-snap-align:start;background:none;border:0;padding:0;text-align:left}
+.cover{position:relative;aspect-ratio:2/3;border-radius:6px 10px 10px 6px;padding:10px 9px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;box-shadow:inset 6px 0 0 rgba(0,0,0,.18),0 8px 16px -10px rgba(0,0,0,.6);overflow:hidden}
+.cover b{font-family:Fraunces,Georgia,serif;font-size:14px;line-height:1.1}
+.cover i{font-style:normal;font-size:10px;opacity:.9}
+.cover::after{content:"";position:absolute;right:-30%;bottom:-20%;width:90%;aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.14)}
+.shelf .t{font-size:13px;margin-top:6px;font-weight:600;line-height:1.25}
+.tabbar{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);background:var(--surface);padding:6px 4px 12px}
+.tabbar button{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;color:var(--muted);min-height:52px;padding:4px 0;position:relative}
+.tabbar button[aria-current=page]{color:var(--accent);font-weight:700}
+.tabbar svg{width:24px;height:24px}
+.badge{position:absolute;top:2px;left:calc(50% + 6px);background:var(--coral);color:#2B4636;font-size:11px;font-weight:700;border-radius:999px;padding:0 6px;line-height:18px}
+.topbar{padding:18px 18px 10px;background:var(--bg)}
+.topbar h1{font-size:26px}
+.chat{height:100%;display:flex;flex-direction:column}
+.msgs{flex:1;overflow-y:auto;padding:8px 14px 14px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:88%;padding:11px 14px;border-radius:18px;font-size:15.5px;white-space:pre-line}
+.msg.bot{background:var(--surface);border:1px solid var(--line);border-bottom-left-radius:6px;align-self:flex-start}
+.msg.me{background:var(--accent);color:var(--accent-ink);border-bottom-right-radius:6px;align-self:flex-end}
+.typing span{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--muted);margin-right:4px;animation:b 1s infinite}
+.typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,80%,100%{opacity:.3}40%{opacity:1}}
+.bk{display:flex;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:11px;align-self:stretch}
+.bk .cover{width:62px;flex:none;padding:6px}
+.bk .cover b{font-size:9px}.bk .cover i{display:none}
+.bk h3{font-size:16px}
+.bk p{margin:2px 0;font-size:13.5px}
+.why{color:var(--accent);font-weight:600}
+.avail{font-size:13.5px;font-weight:700;color:var(--open)}
+.avail.q{color:var(--warn)}
+.bk .acts{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.composer{display:flex;gap:8px;align-items:center;padding:10px 12px 6px;border-top:1px solid var(--line);background:var(--surface)}
+.composer input{flex:1;border:1px solid var(--line);background:var(--s2);border-radius:999px;padding:11px 16px;font-size:16px}
+.disclaim{font-size:12.5px;color:var(--muted);text-align:center;padding:0 12px 8px;background:var(--surface);margin:0}
+.sheet-bg{position:absolute;inset:0;background:rgba(22,26,20,.45);display:flex;align-items:flex-end;z-index:20}.sheet-bg.anim{animation:f .2s}
+.sheet{width:100%;max-height:92%;overflow-y:auto;background:var(--bg);border-radius:26px 26px 0 0;padding:10px 18px 24px}.anim .sheet{animation:u .25s ease-out}
+.grip{width:40px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 10px}
+@keyframes u{from{transform:translateY(40px);opacity:.4}}@keyframes f{from{opacity:0}}
+.steps{display:flex;gap:6px;margin:4px 0 16px}
+.steps i{flex:1;height:5px;border-radius:9px;background:var(--line)}
+.steps i.on{background:var(--coral)}
+.opt{display:flex;gap:14px;align-items:flex-start;width:100%;text-align:left;background:var(--surface);border:2px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
+.opt[aria-pressed=true]{border-color:var(--accent);background:var(--s2)}
+.opt .ic{width:44px;height:44px;border-radius:12px;background:var(--s2);display:grid;place-items:center;flex:none;color:var(--accent)}
+.opt h3{font-size:17px;margin-bottom:3px}
+.opt p{margin:0;font-size:14px;color:var(--muted)}
+.opt .est{display:block;margin-top:6px;font-size:13.5px;font-weight:700;color:var(--open)}
+.sum{border:1px solid var(--line);border-radius:16px;background:var(--surface);margin-bottom:16px}
+.sum div{display:flex;justify-content:space-between;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);font-size:15px}
+.sum div:last-child{border-bottom:0}
+.sum span:first-child{color:var(--muted)}
+.sum span:last-child{text-align:right;font-weight:600}
+.done{text-align:center;padding:10px 0 4px}
+.done .ok{width:72px;height:72px;border-radius:50%;background:var(--openbg);color:var(--open);display:grid;place-items:center;margin:0 auto 12px}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+td,th{padding:8px 4px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:13px;color:var(--muted);font-weight:600}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.today td{font-weight:700;background:var(--s2)}
+.libcard{background:linear-gradient(135deg,#2B4636,#3E6350);color:#fff;border-radius:20px;padding:18px;margin-bottom:16px}
+.bars{height:46px;margin-top:14px;background:#fff;border-radius:8px;padding:6px 10px;display:flex;gap:2px;align-items:stretch}
+.bars i{background:#111;flex:1}
+.item{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.item .cover{width:46px;flex:none;padding:4px}.item .cover b{font-size:7px}.item .cover i{display:none}
+.item h3{font-size:16px}
+.mini{padding:4px}.mini b{font-size:7px}.mini i{display:none}
+.pill{display:inline-block;font-size:12.5px;font-weight:700;border-radius:999px;padding:3px 10px;margin-top:4px}
+.pill.ok{background:var(--openbg);color:var(--open)}
+.pill.w{background:var(--warnbg);color:var(--warn)}
+.pill.n{background:var(--s2);color:var(--muted)}
+.pill.real{background:var(--s2);color:var(--accent);margin-left:6px}
+.ev{display:flex;gap:14px}
+.date{flex:none;width:56px;text-align:center;border-radius:14px;background:var(--s2);padding:8px 0;height:fit-content}
+.date b{display:block;font-size:22px;line-height:1;color:var(--warn)}
+.date span{font-size:12px;color:var(--muted)}
+.notif{position:absolute;top:10px;left:10px;right:10px;z-index:30;background:light-dark(rgba(255,255,255,.97),rgba(30,37,30,.97));border-radius:20px;padding:12px 14px;box-shadow:0 12px 30px -10px rgba(0,0,0,.5);display:flex;gap:12px;align-items:flex-start;transform:translateY(-140%);transition:transform .35s ease;border:0;text-align:left;width:auto}
+.notif.show{transform:none}
+.notif .app{width:38px;height:38px;border-radius:10px;background:var(--plum);color:var(--coral);display:grid;place-items:center;flex:none;font-family:Fraunces,serif;font-weight:700;font-size:20px}
+.notif b{display:block;font-size:14px}.notif span{font-size:14px}
+.toast{position:absolute;left:16px;right:16px;bottom:90px;z-index:25;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:14px;font-size:15px;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none}
+.toast.show{opacity:1;transform:none}
+.guide{width:340px;flex:none;align-self:center}
+.guide h2{font-family:Fraunces,Georgia,serif;font-size:32px;line-height:1.08;margin-bottom:10px}
+.guide p{color:var(--muted);margin:0 0 18px}
+.guide ol{list-style:none;padding:0;margin:0 0 20px}
+.guide li{display:flex;gap:12px;align-items:center;padding:9px 0;color:var(--muted)}
+.guide li i{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:700;flex:none}
+.guide li.done{color:var(--ink)}
+.guide li.done i{background:var(--plum);border-color:var(--plum);color:#fff}
+.guide li.now{color:var(--ink);font-weight:700}
+.guide li.now i{border-color:var(--coral);color:var(--warn)}
+.guide .btns{display:flex;gap:10px;flex-wrap:wrap}
+details summary{cursor:pointer;font-weight:700;padding:6px 0}
+@media(max-width:1000px){.guide{display:none}}
+@media(max-width:600px){.stage{padding:0}.phone{width:100%;height:100dvh;border-radius:0;padding:0;box-shadow:none}.screen{border-radius:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="stage">
+  <aside class="guide" id="guide" aria-label="Kundereisen"></aside>
+  <div class="phone">
+    <div class="screen" id="screen">
+      <button class="notif" id="notif" type="button" aria-live="polite"></button>
+      <main id="view"></main>
+      <nav class="tabbar" id="tabbar" aria-label="Hovedmeny"></nav>
+      <div id="sheet"></div>
+      <div class="toast" id="toast" role="status"></div>
+    </div>
+  </div>
+</div>
+<script>
+{
+/* ---------- data (fiktivt bibliotek, fiktive bøker) ---------- */
+const BR=[
+ {id:'hoved',name:'Hovedbiblioteket',addr:'Storgata 4',reg:[[12,15],[10,16],[10,16],[10,16],[10,16],[10,16],[10,15]],mer:[[7,22],[7,22],[7,22],[7,22],[7,22],[7,22],[7,22]],closed:{from:'2027-01-11',to:'2027-01-30'}},
+ {id:'sol',name:'Solbakken',addr:'Solbakkeveien 12',reg:[null,[10,16],[10,16],null,[10,16],[10,16],[10,14]],mer:[[7,22],[7,22],[7,22],[7,22],[7,22],[7,22],[7,22]]},
+ {id:'havna',name:'Havna',addr:'Havnegata 8',reg:[null,[10,16],[10,16],[10,16],[10,19],[10,16],null],mer:null}
+];
+const BOOKS=[
+ {id:'b1',series:'lensmann Brekke',no:1,title:'Tåke over Lindefjorden',author:'Ingrid Haugsvik',genre:'Krim',tags:['krim','mild'],formats:['Bok','Lydbok'],c:['#2E6478','#86B9C6'],why:'Spennende gåte med lite vold',desc:'En pensjonert lensmann finner et gammelt brev i en hytte som har stått tom i tjue år. Brevet peker mot en forsvinning ingen fikk løst. En lun og spennende gåtekrim.',avail:{hoved:[0,2],sol:[1,1],havna:[1,2]},queue:0},
+ {id:'b2',title:'Den siste fergen',author:'Martin Skaar',genre:'Krim',tags:['krim','mild'],formats:['Bok','E-bok'],c:['#3A243A','#F3887C'],why:'Klassisk gåtekrim der alle er mistenkt',desc:'Sju passasjerer, én forsvunnet billett og en storm som stenger fjorden. Ingen kommer seg i land før gåten er løst.',avail:{hoved:[0,1],sol:[0,1],havna:[0,1]},queue:3},
+ {id:'b3',title:'Bokhandlerens hemmelighet',author:'Sara Lie Mo',genre:'Krim',tags:['krim','mild','lydbok'],formats:['Bok','Lydbok','E-bok'],c:['#8A6A12','#FBD27A'],why:'Humor og spenning i samme bok',desc:'Når en sjelden førsteutgave forsvinner fra et antikvariat, bestemmer bokhandleren seg for å etterforske selv. Hun har mer mot enn erfaring.',avail:{hoved:[1,1],sol:[0,1],havna:[1,1]},queue:0},
+ {id:'b4',title:'Kaldt vann',author:'Henrik Brende',genre:'Krim',tags:['krim','mørk','lydbok'],formats:['Bok','Lydbok'],c:['#1D2B3A','#BF2E00'],why:'Høyt tempo og mørk stemning',desc:'En etterforsker jakter på en drapsmann som legger igjen spor i isen. Tett og mørk thriller for deg som tåler en del.',avail:{hoved:[0,1],sol:[1,1],havna:[0,1]},queue:0},
+ {id:'b5',title:'Sommeren på Hvaler',author:'Lene Aas',genre:'Roman',tags:['feelgood','lydbok'],formats:['Bok','Lydbok'],c:['#C85C4E','#FBD27A'],why:'Varm og lettlest',desc:'Etter et brudd arver Hanne et falleferdig sommerhus. Naboene blander seg i alt. En varm roman om å begynne på nytt.',avail:{hoved:[0,2],sol:[1,1],havna:[1,1]},queue:0},
+ {id:'b6',title:'Kafeen ved bryggen',author:'Tone Bratt',genre:'Roman',tags:['feelgood'],formats:['Bok','E-bok'],c:['#2E6478','#F3887C'],why:'Vennskap og humor',desc:'Tre venninner driver en liten kafé i en kystby. Når en kjede vil kjøpe dem ut, må de velge mellom tryggheten og drømmen.',avail:{hoved:[0,1],sol:[0,1],havna:[1,1]},queue:0},
+ {id:'b7',title:'Mira og månebussen',author:'Kjersti Holm',genre:'Bildebok 3 til 6 år',tags:['barn'],formats:['Bok'],c:['#3A243A','#86B9C6'],why:'Rolig og fin til leggetid',desc:'Mira får ikke sove. Da stopper en blå buss utenfor vinduet. Den kjører bare om natta og bare for barn som er nysgjerrige.',avail:{hoved:[0,2],sol:[2,2],havna:[0,1]},queue:0},
+ {id:'b8',series:'Detektivbyrå Snøfnugg',no:1,title:'Detektivbyrå Snøfnugg',author:'Ola Vik',genre:'Barnebok 6 til 9 år',tags:['barn','krim'],formats:['Bok','Lydbok'],c:['#86B9C6','#3A243A'],why:'Spennende for nye lesere',desc:'Ella og Jonas starter detektivbyrå i skolegården. Første oppdrag er en forsvunnet skolemelk. Korte kapitler og mange tegninger.',avail:{hoved:[0,1],sol:[1,2],havna:[1,1]},queue:0}
+];
+BOOKS.push(
+ {id:'b9',series:'lensmann Brekke',no:2,title:'Stormnatt på Lindøya',author:'Ingrid Haugsvik',genre:'Krim',tags:['krim','mild'],formats:['Bok','Lydbok'],c:['#2E6478','#F3887C'],why:'Mer av lensmann Brekke og hans rolige etterforskning',desc:'Et uvær stenger øya, og en gjest på pensjonatet forsvinner i løpet av natta. Lensmann Brekke må løse saken før fergen går igjen.',avail:{hoved:[0,1],sol:[1,1],havna:[0,1]},queue:0},
+ {id:'b10',series:'lensmann Brekke',no:3,title:'Lensmannens siste sak',author:'Ingrid Haugsvik',genre:'Krim',tags:['krim','mild'],formats:['Bok'],c:['#1D2B3A','#86B9C6'],why:'Avslutningen på serien om lensmann Brekke',desc:'Brekke skal endelig gå av med pensjon. Så dukker et gammelt bilde opp som får ham til å tvile på sin første sak.',avail:{hoved:[0,1],sol:[0,1],havna:[0,1]},queue:2},
+ {id:'b11',series:'Detektivbyrå Snøfnugg',no:2,title:'Snøfnugg og den forsvunne katten',author:'Ola Vik',genre:'Barnebok 6 til 9 år',tags:['barn','krim'],formats:['Bok','Lydbok'],c:['#86B9C6','#C85C4E'],why:'Neste bok om Ella og Jonas',desc:'Skolens katt er borte, og alle sporene peker mot vaktmesterens bod. Detektivbyrå Snøfnugg tar saken.',avail:{hoved:[0,1],sol:[1,1],havna:[1,1]},queue:0}
+);
+const HIST=[{id:'b3',when:'oktober'},{id:'b6',when:'september'}];
+const ALIKE={b3:'b2',b6:'b5',b2:'b1',b5:'b6'};
+const seriesOf=b=>BOOKS.filter(x=>x.series&&x.series===b.series).sort((a,c)=>a.no-c.no);
+function myRecs(){
+  if(!S.logged||!S.useHist)return[];
+  const had=new Set([...S.hist.map(h=>h.id),...S.holds.map(h=>h.id)]),out=[],seen=new Set();
+  const addR=(id,why)=>{if(!had.has(id)&&!seen.has(id)){seen.add(id);out.push({id,why})}};
+  [...had].forEach(id=>{const b=book(id);if(b&&b.series){const nx=seriesOf(b).find(x=>x.no>b.no&&!had.has(x.id));if(nx)addR(nx.id,'Bok '+nx.no+' i serien om '+b.series)}});
+  S.hist.forEach(h=>{if(ALIKE[h.id])addR(ALIKE[h.id],'Fordi du lånte '+book(h.id).title)});
+  return out;
+}
+const EV=[
+ {d:2,t:11,title:'Eventyrstund for de minste',dur:0.5,br:'sol',aud:'Barn',desc:'Høytlesning og sang for barn fra 0 til 5 år.',sign:false},
+ {d:4,t:18,title:'Språkkafé',dur:2,br:'havna',aud:'Voksne',desc:'Snakk norsk i en uformell ramme. Bare møt opp.',sign:false},
+ {d:6,t:12,title:'Legoverksted',dur:2,br:'sol',aud:'Barn',desc:'Bygg sammen med andre barn fra 6 til 10 år. Begrenset antall plasser.',sign:true},
+ {d:9,t:19,title:'Bokprat om vinterens krim',dur:1.5,br:'havna',aud:'Voksne',desc:'Bibliotekarene tipser om spennende krim til lange kvelder.',sign:true},
+ {d:13,t:17,title:'Digital hjelp for seniorer',dur:2,br:'havna',aud:'Voksne',desc:'Få hjelp med mobil, nettbank og e-bøker.',sign:true}
+];
+const DAYS=['søndag','mandag','tirsdag','onsdag','torsdag','fredag','lørdag'];
+const MON=['januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember'];
+const ORDER=[1,2,3,4,5,6,0];
+
+/* ---------- fiktive bibliotekbrukere ----------
+   Generert fra et vedlagt Excel-ark med 100 fiktive personer (og 50 barn
+   knyttet til noen av dem). Ingen fødselsnummer er brukt – kun fødselsdato.
+   Telefonnumrene er tilfeldig genererte og skal ikke ringes. All data er
+   oppdiktet og brukes kun for å vise fram appen med variasjon i navn,
+   adresser og lesevaner, ikke som ekte lånerdata. */
+const PATRONS=[{"id":"BIB-0001","fn":"Maja","en":"Solberg","kj":"Kvinne","fdato":"1978-02-27","adr":"Fjellveien 115B","postnr":"1337","poststed":"Sandvika","tlf":"997 30 911","int":["Lydbøker","Romaner"]},{"id":"BIB-0002","fn":"Ole","en":"Johannessen","kj":"Mann","fdato":"1955-12-02","adr":"Stasjonsveien 27A","postnr":"7010","poststed":"Trondheim","tlf":"968 15 188","int":["Fantasy","Sakprosa"]},{"id":"BIB-0003","fn":"Randi","en":"Moen","kj":"Kvinne","fdato":"1970-01-25","adr":"Storgata 109","postnr":"3717","poststed":"Skien","tlf":"998 71 689","int":["Lyrikk","Reiseskildringer"]},{"id":"BIB-0004","fn":"Emil","en":"Haugen","kj":"Mann","fdato":"1983-03-16","adr":"Rosenlund 104","postnr":"7600","poststed":"Levanger","tlf":"481 96 727","int":["Lydbøker"]},{"id":"BIB-0005","fn":"Mette","en":"Bakken","kj":"Kvinne","fdato":"1964-12-06","adr":"Haugeveien 33B","postnr":"7010","poststed":"Trondheim","tlf":"988 76 634","int":["Krim","Natur og friluftsliv"]},{"id":"BIB-0006","fn":"Mette","en":"Johannessen","kj":"Kvinne","fdato":"1950-03-27","adr":"Nedre Torggate 47","postnr":"7600","poststed":"Levanger","tlf":"978 76 804","int":["Sakprosa","Tegneserier"]},{"id":"BIB-0007","fn":"Camilla","en":"Ahmed","kj":"Kvinne","fdato":"1966-02-26","adr":"Bekkeveien 119","postnr":"3110","poststed":"Tønsberg","tlf":"447 51 362","int":["Natur og friluftsliv","Krim"]},{"id":"BIB-0008","fn":"Ingrid","en":"Hagen","kj":"Kvinne","fdato":"1981-02-10","adr":"Lyngveien 102","postnr":"0655","poststed":"Oslo","tlf":"479 29 841","int":["Selvutvikling","Biografier"]},{"id":"BIB-0009","fn":"Amina","en":"Karlsen","kj":"Kvinne","fdato":"1959-01-20","adr":"Rosenlund 53A","postnr":"3717","poststed":"Skien","tlf":"460 16 105","int":["Science fiction","Tegneserier","Krim"]},{"id":"BIB-0010","fn":"Astrid","en":"Lund","kj":"Kvinne","fdato":"1979-12-03","adr":"Bekkeveien 42","postnr":"3717","poststed":"Skien","tlf":"429 83 695","int":["Kokebøker","Historie"]},{"id":"BIB-0011","fn":"Sara","en":"Larsen","kj":"Kvinne","fdato":"1984-08-08","adr":"Kirkeveien 83B","postnr":"2000","poststed":"Lillestrøm","tlf":"470 28 382","int":["Selvutvikling"]},{"id":"BIB-0012","fn":"Ingeborg","en":"Pettersen","kj":"Kvinne","fdato":"1991-02-17","adr":"Skolegata 50","postnr":"5145","poststed":"Fyllingsdalen","tlf":"913 30 175","int":["Reiseskildringer","Tegneserier"]},{"id":"BIB-0013","fn":"Ingrid","en":"Berg","kj":"Kvinne","fdato":"1987-08-28","adr":"Haugeveien 88B","postnr":"4612","poststed":"Kristiansand","tlf":"991 45 244","int":["Krim"]},{"id":"BIB-0014","fn":"Emil","en":"Hagen","kj":"Mann","fdato":"1949-07-08","adr":"Storgata 8","postnr":"5145","poststed":"Fyllingsdalen","tlf":"911 89 557","int":["Selvutvikling","Natur og friluftsliv","Klassikere"]},{"id":"BIB-0015","fn":"Vilde","en":"Kristiansen","kj":"Kvinne","fdato":"1984-01-10","adr":"Lyngveien 60A","postnr":"2317","poststed":"Hamar","tlf":"964 50 604","int":["Science fiction","Fantasy","Klassikere"]},{"id":"BIB-0016","fn":"Silje","en":"Eriksen","kj":"Kvinne","fdato":"1960-06-06","adr":"Storgata 70","postnr":"9008","poststed":"Tromsø","tlf":"412 91 102","int":["Science fiction","Kokebøker","Selvutvikling"]},{"id":"BIB-0017","fn":"Ole","en":"Hagen","kj":"Mann","fdato":"1983-09-13","adr":"Furuveien 50A","postnr":"4612","poststed":"Kristiansand","tlf":"422 80 886","int":["Tegneserier","Biografier"]},{"id":"BIB-0018","fn":"Ingrid","en":"Jensen","kj":"Kvinne","fdato":"2007-02-12","adr":"Furuveien 34","postnr":"7010","poststed":"Trondheim","tlf":"428 08 458","int":["Science fiction","Krim","Selvutvikling"]},{"id":"BIB-0019","fn":"Mette","en":"Karlsen","kj":"Kvinne","fdato":"1942-03-21","adr":"Fjellveien 87B","postnr":"0461","poststed":"Oslo","tlf":"953 84 535","int":["Sakprosa","Selvutvikling"]},{"id":"BIB-0020","fn":"Eirik","en":"Solberg","kj":"Mann","fdato":"1955-12-08","adr":"Liaveien 25","postnr":"9008","poststed":"Tromsø","tlf":"905 86 021","int":["Science fiction","Reiseskildringer"]},{"id":"BIB-0021","fn":"Kjetil","en":"Dahl","kj":"Mann","fdato":"1964-09-26","adr":"Haugeveien 28B","postnr":"0182","poststed":"Oslo","tlf":"466 88 281","int":["Biografier"]},{"id":"BIB-0022","fn":"Anders","en":"Johnsen","kj":"Mann","fdato":"1976-06-11","adr":"Toppen 85","postnr":"0461","poststed":"Oslo","tlf":"952 63 097","int":["Science fiction","Tegneserier"]},{"id":"BIB-0023","fn":"Fatima","en":"Johansen","kj":"Kvinne","fdato":"1977-08-17","adr":"Haugeveien 19","postnr":"4010","poststed":"Stavanger","tlf":"451 54 382","int":["Kokebøker","Historie","Biografier"]},{"id":"BIB-0024","fn":"Maja","en":"Kristiansen","kj":"Kvinne","fdato":"1979-10-10","adr":"Sjøgata 79","postnr":"5003","poststed":"Bergen","tlf":"932 79 264","int":["Lydbøker","Romaner"]},{"id":"BIB-0025","fn":"Henrik","en":"Haugen","kj":"Mann","fdato":"1954-04-03","adr":"Bjørkeveien 70","postnr":"3110","poststed":"Tønsberg","tlf":"481 44 976","int":["Krim","Reiseskildringer"]},{"id":"BIB-0026","fn":"Ahmed","en":"Ahmed","kj":"Mann","fdato":"1983-09-29","adr":"Haugeveien 67","postnr":"7010","poststed":"Trondheim","tlf":"975 00 314","int":["Krim","Tegneserier"]},{"id":"BIB-0027","fn":"Amina","en":"Eriksen","kj":"Kvinne","fdato":"1981-06-28","adr":"Elvegata 11B","postnr":"1530","poststed":"Moss","tlf":"425 37 392","int":["Fantasy","Romaner","Kokebøker"]},{"id":"BIB-0028","fn":"Tobias","en":"Andreassen","kj":"Mann","fdato":"1977-01-19","adr":"Bjørkeveien 14","postnr":"8006","poststed":"Bodø","tlf":"488 37 555","int":["Kokebøker","Sakprosa"]},{"id":"BIB-0029","fn":"Arne","en":"Vik","kj":"Mann","fdato":"1950-07-11","adr":"Nedre Torggate 18","postnr":"0461","poststed":"Oslo","tlf":"947 35 486","int":["Historie","Kokebøker"]},{"id":"BIB-0030","fn":"Leah","en":"Vik","kj":"Kvinne","fdato":"1983-10-14","adr":"Haugeveien 99","postnr":"7600","poststed":"Levanger","tlf":"975 55 218","int":["Tegneserier"]},{"id":"BIB-0031","fn":"Emil","en":"Khan","kj":"Mann","fdato":"1977-05-04","adr":"Lyngveien 28","postnr":"1337","poststed":"Sandvika","tlf":"989 83 298","int":["Biografier","Klassikere","Natur og friluftsliv"]},{"id":"BIB-0032","fn":"Amina","en":"Andreassen","kj":"Kvinne","fdato":"1955-12-16","adr":"Kirkeveien 103","postnr":"9008","poststed":"Tromsø","tlf":"424 85 272","int":["Klassikere"]},{"id":"BIB-0033","fn":"Zofia","en":"Johansen","kj":"Kvinne","fdato":"1996-08-30","adr":"Lyngveien 63B","postnr":"5145","poststed":"Fyllingsdalen","tlf":"932 33 735","int":["Reiseskildringer"]},{"id":"BIB-0034","fn":"Sander","en":"Vik","kj":"Mann","fdato":"1983-05-15","adr":"Liaveien 81A","postnr":"2317","poststed":"Hamar","tlf":"485 41 775","int":["Lydbøker","Tegneserier","Reiseskildringer"]},{"id":"BIB-0035","fn":"Leah","en":"Nowak","kj":"Kvinne","fdato":"1991-10-28","adr":"Toppen 6","postnr":"0655","poststed":"Oslo","tlf":"997 80 252","int":["Romaner"]},{"id":"BIB-0036","fn":"Per","en":"Kristiansen","kj":"Mann","fdato":"1997-07-09","adr":"Kirkeveien 96","postnr":"0182","poststed":"Oslo","tlf":"924 73 573","int":["Historie","Reiseskildringer"]},{"id":"BIB-0037","fn":"Even","en":"Kristiansen","kj":"Mann","fdato":"2005-07-12","adr":"Granveien 57","postnr":"1530","poststed":"Moss","tlf":"996 78 073","int":["Klassikere","Krim"]},{"id":"BIB-0038","fn":"Odd","en":"Johansen","kj":"Mann","fdato":"1998-07-16","adr":"Stasjonsveien 35A","postnr":"7600","poststed":"Levanger","tlf":"457 80 370","int":["Romaner","Biografier"]},{"id":"BIB-0039","fn":"Hanne","en":"Andersen","kj":"Kvinne","fdato":"1995-06-23","adr":"Kirkeveien 61","postnr":"1530","poststed":"Moss","tlf":"488 98 370","int":["Science fiction","Historie","Reiseskildringer"]},{"id":"BIB-0040","fn":"Håkon","en":"Pedersen","kj":"Mann","fdato":"2001-10-31","adr":"Furuveien 50B","postnr":"0182","poststed":"Oslo","tlf":"981 20 617","int":["Lyrikk","Selvutvikling","Kokebøker"]},{"id":"BIB-0041","fn":"Knut","en":"Hagen","kj":"Mann","fdato":"1945-10-05","adr":"Storgata 84","postnr":"9008","poststed":"Tromsø","tlf":"934 99 924","int":["Reiseskildringer","Krim","Lydbøker"]},{"id":"BIB-0042","fn":"Filip","en":"Johnsen","kj":"Mann","fdato":"1963-03-27","adr":"Parkveien 32A","postnr":"9008","poststed":"Tromsø","tlf":"911 20 984","int":["Lyrikk"]},{"id":"BIB-0043","fn":"Ole","en":"Nowak","kj":"Mann","fdato":"1981-06-18","adr":"Åsveien 82","postnr":"1405","poststed":"Langhus","tlf":"457 16 477","int":["Lydbøker","Fantasy","Natur og friluftsliv"]},{"id":"BIB-0044","fn":"Sander","en":"Nilsen","kj":"Mann","fdato":"1972-03-21","adr":"Stasjonsveien 105","postnr":"3717","poststed":"Skien","tlf":"434 63 521","int":["Lyrikk"]},{"id":"BIB-0045","fn":"Tone","en":"Dahl","kj":"Kvinne","fdato":"1988-02-16","adr":"Solbakken 79B","postnr":"5003","poststed":"Bergen","tlf":"945 73 284","int":["Klassikere"]},{"id":"BIB-0046","fn":"Silje","en":"Lund","kj":"Kvinne","fdato":"1997-04-10","adr":"Bjørkeveien 57A","postnr":"9008","poststed":"Tromsø","tlf":"909 85 846","int":["Klassikere"]},{"id":"BIB-0047","fn":"Odd","en":"Strand","kj":"Mann","fdato":"1968-01-07","adr":"Elvegata 107","postnr":"7600","poststed":"Levanger","tlf":"969 53 896","int":["Lydbøker","Klassikere"]},{"id":"BIB-0048","fn":"Marit","en":"Johnsen","kj":"Kvinne","fdato":"1993-08-19","adr":"Lyngveien 51A","postnr":"7010","poststed":"Trondheim","tlf":"463 54 011","int":["Selvutvikling","Biografier"]},{"id":"BIB-0049","fn":"Jakub","en":"Lund","kj":"Mann","fdato":"1982-12-22","adr":"Solbakken 112B","postnr":"1337","poststed":"Sandvika","tlf":"410 76 177","int":["Sakprosa"]},{"id":"BIB-0050","fn":"Thomas","en":"Johannessen","kj":"Mann","fdato":"1962-10-23","adr":"Granveien 55","postnr":"5145","poststed":"Fyllingsdalen","tlf":"461 52 029","int":["Tegneserier","Fantasy","Lydbøker"]},{"id":"BIB-0051","fn":"Odd","en":"Johannessen","kj":"Mann","fdato":"2000-07-24","adr":"Skolegata 53","postnr":"4612","poststed":"Kristiansand","tlf":"951 56 697","int":["Lyrikk","Selvutvikling","Romaner"]},{"id":"BIB-0052","fn":"Emil","en":"Strand","kj":"Mann","fdato":"1955-04-10","adr":"Toppen 42B","postnr":"6002","poststed":"Ålesund","tlf":"456 54 705","int":["Sakprosa","Krim"]},{"id":"BIB-0053","fn":"Elin","en":"Ahmed","kj":"Kvinne","fdato":"1965-02-13","adr":"Kirkeveien 15","postnr":"8006","poststed":"Bodø","tlf":"944 03 301","int":["Biografier"]},{"id":"BIB-0054","fn":"Aisha","en":"Larsen","kj":"Kvinne","fdato":"1986-01-04","adr":"Bekkeveien 14B","postnr":"8006","poststed":"Bodø","tlf":"980 46 587","int":["Natur og friluftsliv"]},{"id":"BIB-0055","fn":"Line","en":"Larsen","kj":"Kvinne","fdato":"1989-07-03","adr":"Granveien 78A","postnr":"8006","poststed":"Bodø","tlf":"405 91 483","int":["Science fiction"]},{"id":"BIB-0056","fn":"Per","en":"Khan","kj":"Mann","fdato":"1989-02-02","adr":"Haugeveien 10","postnr":"1337","poststed":"Sandvika","tlf":"422 38 416","int":["Kokebøker","Selvutvikling"]},{"id":"BIB-0057","fn":"Thomas","en":"Jensen","kj":"Mann","fdato":"1996-08-17","adr":"Nedre Torggate 9B","postnr":"4612","poststed":"Kristiansand","tlf":"485 34 704","int":["Fantasy"]},{"id":"BIB-0058","fn":"Martin","en":"Solberg","kj":"Mann","fdato":"1950-09-25","adr":"Liaveien 16","postnr":"2317","poststed":"Hamar","tlf":"954 42 014","int":["Romaner","Historie"]},{"id":"BIB-0059","fn":"Vilde","en":"Nilsen","kj":"Kvinne","fdato":"1976-11-01","adr":"Solbakken 4","postnr":"4010","poststed":"Stavanger","tlf":"927 61 514","int":["Historie"]},{"id":"BIB-0060","fn":"Jonas","en":"Kristiansen","kj":"Mann","fdato":"1970-06-27","adr":"Bekkeveien 88","postnr":"2317","poststed":"Hamar","tlf":"472 33 496","int":["Lydbøker","Sakprosa"]},{"id":"BIB-0061","fn":"Hanne","en":"Halvorsen","kj":"Kvinne","fdato":"1953-06-21","adr":"Kirkeveien 36A","postnr":"0655","poststed":"Oslo","tlf":"468 86 561","int":["Klassikere"]},{"id":"BIB-0062","fn":"Jan","en":"Jørgensen","kj":"Mann","fdato":"1965-02-22","adr":"Fjellveien 42B","postnr":"1405","poststed":"Langhus","tlf":"449 40 429","int":["Tegneserier","Sakprosa"]},{"id":"BIB-0063","fn":"Håkon","en":"Bakken","kj":"Mann","fdato":"1942-10-09","adr":"Bjørkeveien 35","postnr":"8006","poststed":"Bodø","tlf":"919 56 808","int":["Romaner"]},{"id":"BIB-0064","fn":"Randi","en":"Lund","kj":"Kvinne","fdato":"2007-10-26","adr":"Bjørkeveien 3","postnr":"4010","poststed":"Stavanger","tlf":"491 70 392","int":["Historie","Natur og friluftsliv"]},{"id":"BIB-0065","fn":"Thea","en":"Vik","kj":"Kvinne","fdato":"1981-08-06","adr":"Liaveien 68B","postnr":"0461","poststed":"Oslo","tlf":"903 00 426","int":["Tegneserier"]},{"id":"BIB-0066","fn":"Per","en":"Pettersen","kj":"Mann","fdato":"1951-03-09","adr":"Stasjonsveien 117","postnr":"1337","poststed":"Sandvika","tlf":"401 26 708","int":["Romaner","Tegneserier","Biografier"]},{"id":"BIB-0067","fn":"Arne","en":"Johnsen","kj":"Mann","fdato":"2007-05-27","adr":"Lyngveien 93","postnr":"7010","poststed":"Trondheim","tlf":"433 70 271","int":["Lyrikk","Romaner","Science fiction"]},{"id":"BIB-0068","fn":"Nora","en":"Lund","kj":"Kvinne","fdato":"1956-01-17","adr":"Parkveien 118","postnr":"1530","poststed":"Moss","tlf":"975 54 850","int":["Lyrikk","Historie"]},{"id":"BIB-0069","fn":"Jan","en":"Khan","kj":"Mann","fdato":"1984-04-18","adr":"Bjørkeveien 116","postnr":"7600","poststed":"Levanger","tlf":"442 20 426","int":["Reiseskildringer"]},{"id":"BIB-0070","fn":"Camilla","en":"Larsen","kj":"Kvinne","fdato":"1966-11-04","adr":"Elvegata 6A","postnr":"1530","poststed":"Moss","tlf":"488 98 704","int":["Science fiction"]},{"id":"BIB-0071","fn":"Camilla","en":"Halvorsen","kj":"Kvinne","fdato":"1948-10-20","adr":"Fjellveien 30","postnr":"1337","poststed":"Sandvika","tlf":"469 56 378","int":["Natur og friluftsliv"]},{"id":"BIB-0072","fn":"Martin","en":"Bakken","kj":"Mann","fdato":"1965-12-22","adr":"Bjørkeveien 13B","postnr":"7600","poststed":"Levanger","tlf":"485 60 700","int":["Biografier"]},{"id":"BIB-0073","fn":"Sara","en":"Berg","kj":"Kvinne","fdato":"1983-11-29","adr":"Åsveien 77","postnr":"9008","poststed":"Tromsø","tlf":"463 71 711","int":["Tegneserier"]},{"id":"BIB-0074","fn":"Jonas","en":"Moen","kj":"Mann","fdato":"1993-05-13","adr":"Furuveien 44B","postnr":"0655","poststed":"Oslo","tlf":"483 41 908","int":["Tegneserier"]},{"id":"BIB-0075","fn":"Astrid","en":"Kristiansen","kj":"Kvinne","fdato":"1983-12-27","adr":"Fjellveien 48","postnr":"0655","poststed":"Oslo","tlf":"423 86 378","int":["Sakprosa","Lyrikk"]},{"id":"BIB-0076","fn":"Silje","en":"Jørgensen","kj":"Kvinne","fdato":"1964-05-16","adr":"Granveien 37A","postnr":"3717","poststed":"Skien","tlf":"442 76 412","int":["Tegneserier","Lydbøker","Selvutvikling"]},{"id":"BIB-0077","fn":"Sindre","en":"Andreassen","kj":"Mann","fdato":"1991-12-29","adr":"Åsveien 52","postnr":"6002","poststed":"Ålesund","tlf":"913 93 605","int":["Krim","Fantasy"]},{"id":"BIB-0078","fn":"Thomas","en":"Ahmed","kj":"Mann","fdato":"1945-11-11","adr":"Furuveien 7","postnr":"9008","poststed":"Tromsø","tlf":"433 87 926","int":["Lydbøker","Sakprosa","Natur og friluftsliv"]},{"id":"BIB-0079","fn":"Ingrid","en":"Bakken","kj":"Kvinne","fdato":"1971-01-13","adr":"Liaveien 33","postnr":"5003","poststed":"Bergen","tlf":"437 20 568","int":["Lydbøker"]},{"id":"BIB-0080","fn":"Leah","en":"Strand","kj":"Kvinne","fdato":"1982-12-04","adr":"Nedre Torggate 44A","postnr":"0182","poststed":"Oslo","tlf":"420 98 769","int":["Historie","Klassikere"]},{"id":"BIB-0081","fn":"Per","en":"Solberg","kj":"Mann","fdato":"2000-11-03","adr":"Rosenlund 77A","postnr":"9008","poststed":"Tromsø","tlf":"420 70 169","int":["Kokebøker"]},{"id":"BIB-0082","fn":"Sindre","en":"Karlsen","kj":"Mann","fdato":"1996-03-06","adr":"Bjørkeveien 7A","postnr":"7600","poststed":"Levanger","tlf":"467 77 921","int":["Romaner","Klassikere"]},{"id":"BIB-0083","fn":"Bjørn","en":"Bakken","kj":"Mann","fdato":"1944-06-21","adr":"Bekkeveien 83B","postnr":"3717","poststed":"Skien","tlf":"452 18 990","int":["Historie"]},{"id":"BIB-0084","fn":"Anne","en":"Johnsen","kj":"Kvinne","fdato":"1999-04-09","adr":"Rosenlund 54B","postnr":"5003","poststed":"Bergen","tlf":"438 31 294","int":["Natur og friluftsliv","Sakprosa","Romaner"]},{"id":"BIB-0085","fn":"Ahmed","en":"Pettersen","kj":"Mann","fdato":"2005-12-08","adr":"Lyngveien 48","postnr":"1405","poststed":"Langhus","tlf":"942 56 579","int":["Historie","Sakprosa","Romaner"]},{"id":"BIB-0086","fn":"Tobias","en":"Ahmed","kj":"Mann","fdato":"1984-06-18","adr":"Bjørkeveien 56","postnr":"4010","poststed":"Stavanger","tlf":"901 14 594","int":["Krim","Lydbøker"]},{"id":"BIB-0087","fn":"Thomas","en":"Johansen","kj":"Mann","fdato":"1954-02-17","adr":"Stasjonsveien 95","postnr":"3717","poststed":"Skien","tlf":"985 14 810","int":["Historie"]},{"id":"BIB-0088","fn":"Anne","en":"Eriksen","kj":"Kvinne","fdato":"1957-05-10","adr":"Kirkeveien 34","postnr":"5145","poststed":"Fyllingsdalen","tlf":"495 96 101","int":["Romaner"]},{"id":"BIB-0089","fn":"Tobias","en":"Moen","kj":"Mann","fdato":"1949-06-23","adr":"Liaveien 49","postnr":"3110","poststed":"Tønsberg","tlf":"975 39 210","int":["Biografier","Science fiction","Fantasy"]},{"id":"BIB-0090","fn":"Elin","en":"Larsen","kj":"Kvinne","fdato":"1971-08-24","adr":"Haugeveien 83B","postnr":"0655","poststed":"Oslo","tlf":"980 59 498","int":["Klassikere"]},{"id":"BIB-0091","fn":"Thomas","en":"Pettersen","kj":"Mann","fdato":"1986-05-19","adr":"Bjørkeveien 97","postnr":"5145","poststed":"Fyllingsdalen","tlf":"918 63 405","int":["Romaner","Historie"]},{"id":"BIB-0092","fn":"Arne","en":"Johnsen","kj":"Mann","fdato":"1958-11-05","adr":"Toppen 90","postnr":"5145","poststed":"Fyllingsdalen","tlf":"998 14 331","int":["Kokebøker","Romaner"]},{"id":"BIB-0093","fn":"Jonas","en":"Strand","kj":"Mann","fdato":"1966-03-10","adr":"Bekkeveien 58A","postnr":"3110","poststed":"Tønsberg","tlf":"472 46 641","int":["Lydbøker"]},{"id":"BIB-0094","fn":"Randi","en":"Jensen","kj":"Kvinne","fdato":"1946-08-14","adr":"Sjøgata 71","postnr":"7600","poststed":"Levanger","tlf":"980 25 797","int":["Romaner","Lydbøker","Sakprosa"]},{"id":"BIB-0095","fn":"Knut","en":"Bakken","kj":"Mann","fdato":"1978-02-28","adr":"Toppen 74B","postnr":"3110","poststed":"Tønsberg","tlf":"997 85 575","int":["Lyrikk","Krim"]},{"id":"BIB-0096","fn":"Thomas","en":"Lund","kj":"Mann","fdato":"1943-06-20","adr":"Solbakken 117A","postnr":"7600","poststed":"Levanger","tlf":"985 31 624","int":["Natur og friluftsliv","Reiseskildringer"]},{"id":"BIB-0097","fn":"Per","en":"Olsen","kj":"Mann","fdato":"1979-07-06","adr":"Solbakken 53","postnr":"7600","poststed":"Levanger","tlf":"419 17 229","int":["Historie"]},{"id":"BIB-0098","fn":"Håkon","en":"Khan","kj":"Mann","fdato":"1987-06-09","adr":"Kirkeveien 61A","postnr":"7600","poststed":"Levanger","tlf":"945 79 101","int":["Kokebøker","Natur og friluftsliv"]},{"id":"BIB-0099","fn":"Vilde","en":"Vik","kj":"Kvinne","fdato":"1972-02-19","adr":"Bjørkeveien 58","postnr":"2317","poststed":"Hamar","tlf":"914 35 115","int":["Historie","Sakprosa","Selvutvikling"]},{"id":"BIB-0100","fn":"Magnus","en":"Khan","kj":"Mann","fdato":"1984-03-15","adr":"Nedre Torggate 10","postnr":"3717","poststed":"Skien","tlf":"944 04 309","int":["Fantasy","Biografier"]}];
+const CHILDREN_BY_PARENT={"BIB-0008":[{"fn":"Johannes","en":"Hagen","kj":"Gutt","fdato":"2009-06-09","alder":17,"int":["Science fiction","Grøssere","Manga"]}],"BIB-0012":[{"fn":"Ludvig","en":"Pettersen","kj":"Gutt","fdato":"2011-06-03","alder":15,"int":["Grøssere","Fantasy"]}],"BIB-0013":[{"fn":"Astrid","en":"Berg","kj":"Jente","fdato":"2009-09-26","alder":17,"int":["Fantasy","Grøssere"]},{"fn":"Emma","en":"Berg","kj":"Jente","fdato":"2020-12-21","alder":5,"int":["Rim og regler"]}],"BIB-0024":[{"fn":"Hedda","en":"Kristiansen","kj":"Jente","fdato":"2023-10-05","alder":3,"int":["Pappbøker"]},{"fn":"Isak","en":"Kristiansen","kj":"Gutt","fdato":"2017-04-09","alder":9,"int":["Spenning","Lettlestbøker","Humor"]},{"fn":"William","en":"Eriksen","kj":"Gutt","fdato":"2014-07-27","alder":12,"int":["Spenning","Lettlestbøker","Humor"]}],"BIB-0026":[{"fn":"Nora","en":"Ahmed","kj":"Jente","fdato":"2014-09-11","alder":12,"int":["Manga","Fakta om dyr","Humor"]}],"BIB-0031":[{"fn":"Amira","en":"Khan","kj":"Jente","fdato":"2010-03-11","alder":16,"int":["Tegneserier","Ungdomsromaner","Sakprosa"]}],"BIB-0033":[{"fn":"Alma","en":"Johansen","kj":"Jente","fdato":"2018-06-03","alder":8,"int":["Fakta om dyr","Fantasy","Humor"]},{"fn":"Olivia","en":"Johansen","kj":"Jente","fdato":"2026-06-01","alder":0,"int":["Pekebøker"]}],"BIB-0034":[{"fn":"Ella","en":"Vik","kj":"Jente","fdato":"2020-09-19","alder":6,"int":["Høytlesningsbøker","Eventyr","Rim og regler"]},{"fn":"Maja","en":"Vik","kj":"Jente","fdato":"2026-04-27","alder":0,"int":["Pappbøker","Bildebøker"]},{"fn":"Filip","en":"Vik","kj":"Gutt","fdato":"2015-02-03","alder":11,"int":["Humor","Lettlestbøker"]}],"BIB-0038":[{"fn":"Hedda","en":"Johansen","kj":"Jente","fdato":"2024-02-07","alder":2,"int":["Pappbøker","Pekebøker"]},{"fn":"Henrik","en":"Johansen","kj":"Gutt","fdato":"2025-08-08","alder":1,"int":["Bildebøker","Rim og regler"]},{"fn":"Noah","en":"Johansen","kj":"Gutt","fdato":"2022-10-29","alder":4,"int":["Rim og regler","Bildebøker","Eventyr"]}],"BIB-0040":[{"fn":"Leah","en":"Pedersen","kj":"Jente","fdato":"2025-04-26","alder":1,"int":["Bildebøker","Pappbøker","Pekebøker"]},{"fn":"Noah","en":"Pedersen","kj":"Gutt","fdato":"2026-03-19","alder":0,"int":["Bildebøker","Rim og regler","Pappbøker"]}],"BIB-0048":[{"fn":"Olivia","en":"Johnsen","kj":"Jente","fdato":"2026-04-27","alder":0,"int":["Rim og regler","Pappbøker"]}],"BIB-0049":[{"fn":"Isak","en":"Karlsen","kj":"Gutt","fdato":"2024-03-23","alder":2,"int":["Pappbøker"]}],"BIB-0051":[{"fn":"Isak","en":"Pettersen","kj":"Gutt","fdato":"2020-07-10","alder":6,"int":["Rim og regler","Dyrefortellinger","Høytlesningsbøker"]},{"fn":"Adam","en":"Johannessen","kj":"Gutt","fdato":"2022-11-19","alder":3,"int":["Pappbøker","Pekebøker","Bildebøker"]},{"fn":"Aksel","en":"Johannessen","kj":"Gutt","fdato":"2020-01-11","alder":6,"int":["Eventyr"]}],"BIB-0054":[{"fn":"Olivia","en":"Larsen","kj":"Jente","fdato":"2013-10-11","alder":13,"int":["Tegneserier","Grøssere","Fantasy"]}],"BIB-0055":[{"fn":"Elias","en":"Larsen","kj":"Gutt","fdato":"2013-06-22","alder":13,"int":["Sakprosa"]},{"fn":"Lucas","en":"Andreassen","kj":"Gutt","fdato":"2022-02-21","alder":4,"int":["Eventyr"]},{"fn":"Astrid","en":"Larsen","kj":"Jente","fdato":"2016-08-10","alder":10,"int":["Fantasy","Spenning"]}],"BIB-0059":[{"fn":"Kasper","en":"Nilsen","kj":"Gutt","fdato":"2013-05-17","alder":13,"int":["Science fiction","Tegneserier","Grøssere"]},{"fn":"Emil","en":"Nilsen","kj":"Gutt","fdato":"2011-08-05","alder":15,"int":["Science fiction","Tegneserier"]},{"fn":"Henrik","en":"Nilsen","kj":"Gutt","fdato":"2010-04-09","alder":16,"int":["Fantasy","Tegneserier","Science fiction"]}],"BIB-0060":[{"fn":"William","en":"Kristiansen","kj":"Gutt","fdato":"2011-08-07","alder":15,"int":["Ungdomsromaner","Manga","Sakprosa"]},{"fn":"Adam","en":"Ahmed","kj":"Gutt","fdato":"2013-08-06","alder":13,"int":["Grøssere","Ungdomsromaner"]},{"fn":"Aksel","en":"Kristiansen","kj":"Gutt","fdato":"2020-05-31","alder":6,"int":["Dyrefortellinger"]}],"BIB-0065":[{"fn":"Henrik","en":"Vik","kj":"Gutt","fdato":"2023-06-13","alder":3,"int":["Rim og regler"]},{"fn":"Nora","en":"Vik","kj":"Jente","fdato":"2024-07-14","alder":2,"int":["Pekebøker"]}],"BIB-0069":[{"fn":"Maja","en":"Kristiansen","kj":"Jente","fdato":"2023-12-02","alder":2,"int":["Bildebøker","Pappbøker","Rim og regler"]},{"fn":"Henrik","en":"Khan","kj":"Gutt","fdato":"2019-01-27","alder":7,"int":["Eventyr","Bildebøker","Dyrefortellinger"]}],"BIB-0073":[{"fn":"Theo","en":"Berg","kj":"Gutt","fdato":"2017-10-14","alder":9,"int":["Spenning","Fantasy","Manga"]}],"BIB-0074":[{"fn":"Kasper","en":"Moen","kj":"Gutt","fdato":"2016-06-03","alder":10,"int":["Fantasy"]},{"fn":"Emma","en":"Moen","kj":"Jente","fdato":"2020-09-03","alder":6,"int":["Bildebøker","Eventyr"]},{"fn":"William","en":"Moen","kj":"Gutt","fdato":"2025-09-17","alder":1,"int":["Bildebøker","Rim og regler","Pappbøker"]}],"BIB-0080":[{"fn":"Tiril","en":"Strand","kj":"Jente","fdato":"2016-12-13","alder":9,"int":["Fakta om dyr"]}],"BIB-0082":[{"fn":"Elias","en":"Andreassen","kj":"Gutt","fdato":"2025-05-03","alder":1,"int":["Bildebøker"]}],"BIB-0090":[{"fn":"Astrid","en":"Larsen","kj":"Jente","fdato":"2019-03-13","alder":7,"int":["Eventyr"]},{"fn":"Theo","en":"Nilsen","kj":"Gutt","fdato":"2014-02-21","alder":12,"int":["Tegneserier","Spenning"]}],"BIB-0093":[{"fn":"Noah","en":"Strand","kj":"Gutt","fdato":"2008-11-25","alder":17,"int":["Sakprosa","Fantasy"]},{"fn":"Emil","en":"Strand","kj":"Gutt","fdato":"2019-04-14","alder":7,"int":["Dyrefortellinger"]},{"fn":"Aksel","en":"Strand","kj":"Gutt","fdato":"2020-02-29","alder":6,"int":["Høytlesningsbøker","Dyrefortellinger","Eventyr"]}],"BIB-0100":[{"fn":"Johannes","en":"Jensen","kj":"Gutt","fdato":"2021-03-16","alder":5,"int":["Eventyr"]}]};
+const KID_LOAN_POOL=[
+ [{title:'Detektivbyrå Snøfnugg',author:'Ola Vik',dueIn:5,src:'Skolebesøk med 4B, Lindevik skole',c:['#86B9C6','#3A243A']},
+  {title:'Hestene på Lia',author:'Tuva Rønning',dueIn:12,src:'Solbakken',c:['#C85C4E','#FBD27A']}],
+ [{title:'Mira og månebussen',author:'Kjersti Holm',dueIn:1,src:'Solbakken',c:['#3A243A','#86B9C6']},
+  {title:'Dinodetektivene',author:'Petter Lund',dueIn:9,src:'Skolebesøk med 1A, Lindevik skole',c:['#4B6B5A','#FBD27A']}],
+ [{title:'Spøkelsestoget til Havna',author:'Nora Fjeld',dueIn:7,src:'Havna',c:['#2E6478','#F3887C']}],
+ [{title:'Vennene i Humlehagen',author:'Siri Dal',dueIn:14,src:'Hovedbiblioteket',c:['#8A6A12','#86B9C6']}]
+];
+const KID_COLORS=['#A8473B','#2E6478','#4B6B5A','#8A6A12','#1D2B3A'];
+const pname=p=>p.fn+' '+p.en;
+function cardNumberFor(seed){
+  let h=0;const s=String(seed);
+  for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;
+  const n=2000000000+(h%90000000),str=String(n);
+  return str.slice(0,4)+' '+str.slice(4,8)+' '+str.slice(8,12);
+}
+function randomPatron(){
+  const withKids=PATRONS.filter(p=>CHILDREN_BY_PARENT[p.id]);
+  const pool=withKids.length?withKids:PATRONS;
+  return pool[Math.floor(Math.random()*pool.length)];
+}
+function applyPatron(p){
+  S.patron=p;
+  S.addr=p.adr+', '+p.postnr+' '+p.poststed;
+  const kidsData=CHILDREN_BY_PARENT[p.id]||[];
+  S.kids=kidsData.map((c,i)=>{
+    const pool=KID_LOAN_POOL[i%KID_LOAN_POOL.length];
+    return {id:p.id+'-barn'+i,name:c.fn,age:c.alder,card:cardNumberFor(p.id+'-'+i),bg:KID_COLORS[i%KID_COLORS.length],cardNote:(c.kj==='Jente'?'Rosa':'Blått')+' barnekort',lost:false,
+      loans:pool.map(l=>({title:l.title,author:l.author,due:add(new Date(),l.dueIn),src:l.src,c:l.c}))};
+  });
+  S.who='kari';
+}
+
+/* ---------- tjenester og tilbud (kategorier, se egen seksjon lenger ned) ---------- */
+const SERVICES=[
+ {id:'wifi',cat:'Internett',title:'Gratis wifi',icon:'wifi',desc:'Alle avdelinger har åpent, gratis gjestenett. Ingen pålogging eller kode trengs.',book:false},
+ {id:'print',cat:'Kontor',title:'Print, skann og kopi',icon:'print',desc:'Svart/hvitt og farge. Betal med Vipps eller kort ved skriveren. Skanning er gratis.',book:false},
+ {id:'aviser',cat:'Lesesal',title:'Aviser og tidsskrifter',icon:'news',desc:'Dagens papiraviser og et utvalg tidsskrifter kan leses i lesesalen. Flere aviser er også tilgjengelig digitalt via biblioteket.',book:false},
+ {id:'lokalhistorie',cat:'Samling',title:'Lokalhistorisk arkiv',icon:'home',desc:'Bilder, avisutklipp og dokumenter om Lindeviks historie. Bibliotekar kan hjelpe med søk i samlingen.',book:false},
+ {id:'rom-mote',cat:'Rom og utstyr',title:'Møterom (inntil 8 personer)',icon:'room',desc:'Gratis å låne i inntil 2 timer. Prosjektor og tavle inkludert.',book:true,br:'hoved'},
+ {id:'rom-stille',cat:'Rom og utstyr',title:'Stillerom for konsentrasjon',icon:'room',desc:'Lydisolert enkeltrom for lesing, studier eller videosamtaler.',book:true,br:'sol'},
+ {id:'symaskin',cat:'Rom og utstyr',title:'Lån av symaskin',icon:'tool',desc:'To symaskiner kan lånes til bruk i biblioteket, inntil 3 timer av gangen. Enkel opplæring gis ved behov.',book:true,br:'havna'},
+ {id:'fro',cat:'Naturens bibliotek',title:'Frøbibliotek',icon:'seed',desc:'Lån frø til hage og balkong om våren, og lever gjerne tilbake egne frø fra egen innhøsting om høsten.',book:true,br:'sol'},
+ {id:'digihjelp',cat:'Veiledning',title:'Digital hjelp',icon:'help',desc:'Få hjelp med mobil, nettbank, Altinn eller e-bøker. Book en time eller møt opp på drop-in-tidspunkt.',book:true,br:'havna'},
+ {id:'lekser',cat:'Møteplass',title:'Leksehjelp for barn og unge',icon:'school',desc:'Frivillige og bibliotekansatte hjelper med lekser etter skoletid, se oppslag for tidspunkt.',book:false}
+];
+
+/* ---------- hjelpefunksjoner ---------- */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const hh=h=>String(Math.floor(h)).padStart(2,'0')+'.'+(h%1?String(Math.round(h%1*60)).padStart(2,'0'):'00');
+const dlong=d=>DAYS[d.getDay()]+' '+d.getDate()+'. '+MON[d.getMonth()];
+const br=id=>BR.find(b=>b.id===id);
+function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),n=h+l-7*m+114;return new Date(y,Math.floor(n/31)-1,n%31+1)}
+const HOL={};
+[2026,2027,2028].forEach(y=>{
+  [['01-01','Nyttårsdag'],['05-01','Arbeidernes dag'],['05-17','Grunnlovsdag'],['12-24','Julaften'],['12-25','Første juledag'],['12-26','Andre juledag'],['12-31','Nyttårsaften']].forEach(([md,n])=>HOL[y+'-'+md]=n);
+  const e=easter(y);[[-3,'Skjærtorsdag'],[-2,'Langfredag'],[0,'Første påskedag'],[1,'Andre påskedag'],[39,'Kristi himmelfartsdag'],[49,'Første pinsedag'],[50,'Andre pinsedag']].forEach(([o,n])=>{const k=key(add(e,o));if(!HOL[k])HOL[k]=n});
+});
+function sched(b,d,kind){
+  const k=key(d);
+  if(kind==='mer'&&!b.mer)return null;
+  if(b.closed&&k>=b.closed.from&&k<=b.closed.to)return{closed:true,why:'oppussing'};
+  if(kind==='reg'&&HOL[k])return{closed:true,why:HOL[k]};
+  const h=b[kind][d.getDay()];
+  return h?{o:h[0],c:h[1]}:{closed:true};
+}
+function nextOpen(b,now,kind){
+  for(let i=1;i<45;i++){const d=add(now,i),s=sched(b,d,kind);if(s&&!s.closed)return(i===1?'i morgen':i<7?DAYS[d.getDay()]:dlong(d))+' '+hh(s.o)}
+  return'senere';
+}
+function status(b,kind,now=new Date()){
+  const s=sched(b,now,kind);if(!s)return null;
+  const t=now.getHours()+now.getMinutes()/60;
+  if(!s.closed&&t>=s.o&&t<s.c)return{on:true,head:'Åpent nå',sub:'Stenger '+hh(s.c),say:'er åpent og stenger '+hh(s.c)};
+  if(!s.closed&&t<s.o)return{on:false,head:'Åpner '+hh(s.o),sub:'Stengt akkurat nå',say:'åpner '+hh(s.o)+' i dag'};
+  const n=nextOpen(b,now,kind),why=s.why==='oppussing'?' for oppussing':s.why?' ('+s.why+')':'';
+  return{on:false,head:'Stengt'+why,sub:'Åpner '+n,say:'er stengt'+why+' og åpner '+n};
+}
+const anyAvail=b=>Object.values(b.avail).some(a=>a[0]>0);
+function availText(b){
+  const free=BR.filter(r=>b.avail[r.id]&&b.avail[r.id][0]>0&&!(r.closed&&inClosure(r)));
+  if(free.length)return{ok:true,t:'Ledig på '+free.map(r=>r.name).join(' og ')};
+  return{ok:false,t:b.queue?b.queue+' står i kø':'Alle er utlånt'};
+}
+function inClosure(r){const k=key(new Date());return r.closed&&k>=r.closed.from&&k<=r.closed.to}
+function closureSoon(){const r=BR[0],k=key(new Date()),start=key(add(new Date(r.closed.from+'T00:00'),-45));return k>=start&&k<=r.closed.to}
+const cover=(b,cls='')=>`<div class="cover ${cls}" style="background:linear-gradient(160deg,${b.c[0]},${b.c[0]} 55%,${b.c[1]})" aria-hidden="true"><b>${esc(b.title)}</b><i>${esc(b.author)}</i></div>`;
+const I={
+ home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+ chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg>',
+ loans:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2zm0 0a2 2 0 0 0 2 2h12"/><path d="M9 7h6"/></svg>',
+ cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+ more:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
+ send:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+ shop:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l2-6h14l2 6M4 10v10h16V10M3 10h18M10 20v-5h4v5"/></svg>',
+ mail:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11V8a4 4 0 0 1 8 0v3M4 11h16v9H4zM16 4v7M16 4h4v3h-4"/></svg>',
+ check:'<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
+};
+
+/* ---------- ekte katalogsøk mot BMDB (Bibliotekenes Metadatabrønn) ----------
+   Brukes når noen spør om en konkret tittel/forfatter chatboten ikke kjenner igjen
+   fra de kuraterte sjanger-/stemningsforslagene under. Samme oppkoblingsmåte som i
+   søkefeltet i den andre Lindevik-appen: Biblioteksentralens offisielle klientpakke,
+   lastet direkte fra jsDelivr (tillatt CDN-host), ingen nøkkel/pålogging trengs –
+   bare en høflig identifikasjon av hvem som spør (Client-Identifier). Treff herfra
+   er ekte bokdata fra Metadatabrønnen; beholdning per filial kan Metadatabrønnen
+   ikke si noe om (det krever bibliotekets eget utlånssystem, Bibliofil), så den er
+   simulert på samme måte som i resten av denne prototypen. */
+/* NB: denne verdien sendes som en HTTP-headerverdi til Metadatabrønnen, og slike
+   headerverdier kan kun inneholde vanlige ASCII-tegn – IKKE tankestrek (–), norske
+   bokstaver (æøå) eller annet utenfor det. Nettleserens innebygde Headers.set()
+   kaster da en TypeError FØR noe nettverkskall i det hele tatt forsøkes, som ser ut
+   som en kontaktfeil men faktisk er en ren kodefeil i denne strengen. */
+const BMDB_CLIENT_IDENTIFIER = 'Lindevik bibliotek - pilotapp (sett inn kontakt-e-post her)';
+/* Sant når siden faktisk vises fra en Claude-publisert side (claude.ai eller den
+   sandkassede *.claudeusercontent.com-opprinnelsen artefakter driftes fra).
+   Usant når denne samme HTML-filen er kopiert ut og kjøres et annet sted, f.eks.
+   lokalt eller på GitHub Pages – da er årsaken til en eventuell søkefeil en annen,
+   og forklaringsteksten under må skille mellom disse to tilfellene. */
+const ON_CLAUDE_ARTIFACT=/(^|\.)claude\.ai$|(^|\.)claudeusercontent\.com$/.test(location.hostname);
+let bmdbClient=null, bmdbLoadFailed=false;
+const BMDB_CACHE={};
+const BMDB_PALETTE=[['#2E6478','#86B9C6'],['#3A243A','#F3887C'],['#8A6A12','#FBD27A'],['#1D2B3A','#BF2E00'],['#C85C4E','#FBD27A'],['#4B6B5A','#D9C9A3']];
+function simHash(s){let h=0;s=String(s||'');for(let i=0;i<s.length;i++){h=(h*31+s.charCodeAt(i))|0}return Math.abs(h)}
+function book(id){return BOOKS.find(b=>b.id===id)||BMDB_CACHE[id]}
+function summarizeBmdbWork(entry){
+  /* Feltnavnene under er lest av et ekte svar fra BMDB (PLAS), ikke antatt –
+     det virkelige svaret bruker work.titles (liste), work.creators og
+     work.identifier, ikke work.title/work.contributors/work.id slik en
+     tidligere, utestet versjon av denne koden antok. */
+  const work=entry&&entry.work;
+  if(!work)return{title:null,contributors:[],year:null,workId:null};
+  const titles=Array.isArray(work.titles)?work.titles:(work.title?[work.title]:[]);
+  const mainT=titles.find(t=>t&&t.type==='preferred')||titles.find(t=>t&&t.type==='original')||titles[0];
+  const subT=titles.find(t=>t&&t.type==='subtitle');
+  const title=(mainT&&(mainT.main||mainT.mainTitle))||null;
+  const subtitle=subT&&(subT.main||subT.mainTitle);
+  let contributors=[];
+  const creatorList=Array.isArray(work.creators)?work.creators:(Array.isArray(work.contributors)?work.contributors:[]);
+  if(creatorList.length){
+    contributors=creatorList.map(c=>{
+      const agent=(c&&(c.agent||c.person||c))||{};
+      const rawName=agent.name;
+      const name=(rawName&&typeof rawName==='object')
+        ?Object.values(rawName).filter(v=>typeof v==='string'&&v)[0]
+        :(typeof rawName==='string'?rawName:(agent.catalogueName||agent.main||agent.displayName));
+      return name||null;
+    }).filter(Boolean);
+  }
+  const year=work.workYear||work.year||work.publicationYear||
+    (Array.isArray(work.publications)&&work.publications.length&&(work.publications[0].year||work.publications[0].publicationYear))||null;
+  return{title:subtitle?(title+': '+subtitle):title,year,contributors,workId:work.identifier||work.id||null};
+}
+function loadBmdbClient(){
+  if(bmdbClient||bmdbLoadFailed)return Promise.resolve(bmdbClient);
+  return import('https://cdn.jsdelivr.net/npm/@biblioteksentralen/bmdb-search-client@0.5.16/+esm')
+    .then(mod=>{bmdbClient=mod.createPlasBmdbSearchClient({clientIdentifier:BMDB_CLIENT_IDENTIFIER});return bmdbClient})
+    .catch(err=>{bmdbLoadFailed=true;throw err});
+}
+function bmdbResultToBook(entry){
+  const w=summarizeBmdbWork(entry);
+  if(!w.title)return null;
+  const id='bmdb-'+(w.workId||simHash(w.title+(w.contributors||[]).join()));
+  if(BMDB_CACHE[id])return BMDB_CACHE[id];
+  const seed=simHash(id),c=BMDB_PALETTE[seed%BMDB_PALETTE.length];
+  const avail={};
+  BR.forEach((b,i)=>{const total=1+((seed+i*7)%3),left=(seed+i*13)%(total+1);avail[b.id]=[left,total]});
+  const anyLeft=Object.values(avail).some(a=>a[0]>0);
+  const book={
+    id,title:w.title,author:(w.contributors&&w.contributors.length)?w.contributors.join(', '):'Ukjent forfatter',
+    genre:'Fra Metadatabrønnen',tags:[],formats:['Bok','E-bok','Lydbok'],c,
+    why:'Ekte treff i bibliotekets katalog (Bibliotekenes Metadatabrønn)'+(w.year?' · '+w.year:''),
+    desc:'Denne boka er hentet direkte fra Bibliotekenes Metadatabrønn, så tittel og forfatter er ekte. Ledige eksemplarer per filial, og om den faktisk finnes som e-bok eller lydbok, er simulert i denne prototypen, siden det krever en kobling til bibliotekets eget utlånssystem (Bibliofil) – ikke noe Metadatabrønnen selv har.',
+    avail,queue:anyLeft?0:(1+(seed%3)),real:true,workId:w.workId
+  };
+  BMDB_CACHE[id]=book;
+  return book;
+}
+function bmdbSearchAsBooks(query){
+  return loadBmdbClient()
+    .then(client=>client.searchWorks({query,size:4}))
+    .then(result=>{
+      console.log('BMDB searchWorks – rått svar for "'+query+'":',result);
+      if(result.error||!result.data||!Array.isArray(result.data.results)){
+        const e=new Error('BMDB-kallet gikk gjennom, men svarte med en feil eller et uventet format: '+JSON.stringify(result.error||{note:'mangler result.data.results',gotKeys:Object.keys(result||{})}));
+        e.bmdbRaw=result;throw e;
+      }
+      const total=result.data.results.length;
+      const mapped=result.data.results.map(bmdbResultToBook).filter(Boolean);
+      if(total>0&&mapped.length===0){
+        /* Kallet lyktes og ga treff, men koden her klarte ikke å tolke dem – sannsynligvis
+           fordi det ekte svaret fra BMDB har en annen feltstruktur enn det som var antatt
+           (denne biten er aldri testet mot et ekte svar før nå). Vis det rå første treffet
+           i feilteksten, så kan tolkingen rettes opp basert på hvordan feltene faktisk heter. */
+        const e=new Error('BMDB fant '+total+' treff på "'+query+'", men appen klarte ikke å tolke dem til bøker. Første rå-treff fra BMDB:\n'+JSON.stringify(result.data.results[0],null,1).slice(0,2000));
+        e.bmdbRaw=result;throw e;
+      }
+      if(total===0){
+        const e=new Error('BMDB svarte uten feil, men fant 0 treff på "'+query+'". Rått svar (utdrag):\n'+JSON.stringify(result.data,null,1).slice(0,1000));
+        e.bmdbRaw=result;throw e;
+      }
+      return mapped;
+    });
+}
+
+/* ---------- chatbot (skriptet for sjanger/stemning, ekte BMDB-søk som fallback) ---------- */
+function reply(q){
+  const t=q.toLowerCase();
+  const has=r=>r.test(t);
+  if(has(/bibliotekar|menneske|ansatt|snakke med/))return{text:'Jeg sender spørsmålet ditt videre til en bibliotekar. I åpningstiden svarer de vanligvis innen en halvtime. Du får svaret her i chatten og på SMS.'};
+  if(has(/meråpen/))return{text:'Meråpent betyr at du kan bruke biblioteket uten betjening fra 07.00 til 22.00. Du låser deg inn med lånekortet og PIN-koden din. Hovedbiblioteket og Solbakken har meråpent. Havna har det ikke.',chips:['Når stenger biblioteket i dag?']};
+  if(has(/åpen|åpent|åpningstid|stenge|stenger|åpner/)){
+    const lines=BR.map(b=>b.name+' '+status(b,'reg').say+'.').join('\n');
+    return{text:'Slik ser det ut nå.\n'+lines,chips:['Hva er meråpent?','Vis alle åpningstider']};
+  }
+  if(has(/arrangement|skjer|aktivitet|eventyr|forfatter/)){
+    const kids=has(/barn|unge|familie/);
+    const list=EV.filter(e=>!kids||e.aud==='Barn').slice(0,3);
+    return{text:kids?'Dette skjer for barn de nærmeste dagene.':'Dette skjer de nærmeste dagene.',events:list,chips:['Vis alle arrangementer']};
+  }
+  if(has(/reserv|bestill|hente|post/))return{text:'Når du har funnet en bok, trykker du Reserver. Da kan du velge Klikk og hent på biblioteket du vil, som er gratis, eller Rett hjem i postkassen for 29 kroner som du betaler med Vipps.',chips:['Anbefal en spennende krim som ikke er for blodig']};
+  if(has(/barn|bildebok|godnatt|leggetid|sønn|datter|år gammel/))return{text:'Her er to bøker barna i Lindevik liker godt.',books:['b7','b8'],chips:['Hva skjer for barn denne uka?']};
+  if(has(/lydbok|lytte|høre/))return{text:'Disse finnes som lydbok hos oss.',books:['b3','b5','b4'],chips:['Noe lettere','Snakk med en bibliotekar']};
+  if(has(/krim|spenning|spennende|mysteri|thriller|gåte/)){
+    const mild=has(/ikke.*blod|lite blod|ikke for|mild|koselig|lun/);
+    return mild?{text:'Her er tre spennende bøker med mer gåte enn blod. Alle finnes i samlingen vår.',books:['b1','b3','b2'],chips:['Noe mørkere','Finnes de som lydbok?','Noe helt annet']}
+               :{text:'Her er noen spennende krimbøker fra samlingen.',books:['b4','b1','b2'],chips:['Noe som ikke er for blodig','Finnes de som lydbok?']};
+  }
+  if(has(/mørkere|tøffere/))return{text:'Da passer denne bedre. Den er tett og mørk.',books:['b4'],chips:['Noe lettere']};
+  if(has(/lett|feelgood|koselig|hyggelig|varm|helt annet|ferie/))return{text:'Her er to varme og lettleste romaner.',books:['b5','b6'],chips:['Anbefal en spennende krim som ikke er for blodig']};
+  if(has(/ja, bruk lånehistorikken/)){S.useHist=true;const rr=myRecs();return{text:'Takk! Her er bøker valgt ut fra det du har lånt før.',books:rr.map(x=>x.id).slice(0,3),reasons:rr,chips:['Når stenger biblioteket i dag?']}}
+  if(has(/lånt|historikk|basert på|neste i serien|neste bok|bok 2|oppfølger/)){
+    if(!S.logged)return{text:'Logg inn først, så kan jeg se hva du har lånt før.',chips:['Anbefal en spennende krim som ikke er for blodig']};
+    if(!S.useHist)return{text:'Jeg kan bruke lånehistorikken din til å finne neste bok i en serie og bøker som ligner. Historikken brukes bare her i appen, og du kan slette den når du vil.',chips:['Ja, bruk lånehistorikken min','Nei takk']};
+    const rr=myRecs();return rr.length?{text:'Basert på det du har lånt, tror jeg du vil like disse.',books:rr.map(x=>x.id).slice(0,3),reasons:rr}:{text:'Jeg finner ingen nye forslag akkurat nå. Prøv å be om en sjanger.',chips:['Noe varmt og lettlest']};
+  }
+  if(has(/^nei takk/))return{text:'Helt i orden. Jeg bruker ikke lånehistorikken din.',chips:['Anbefal en spennende krim som ikke er for blodig']};
+  if(has(/^(hei|hallo|god)/))return{text:'Hei! Hva har du lyst til å lese?',chips:['Anbefal en spennende krim som ikke er for blodig','Noe varmt og lettlest','Bøker til barn']};
+  return{text:'Det er jeg ikke sikker på, og jeg vil ikke gjette. Prøv å spørre på en annen måte, eller få hjelp av en bibliotekar.',chips:['Snakk med en bibliotekar','Anbefal en bok'],tryBmdb:true};
+}
+function resolveReply(text){
+  const r=reply(text);
+  if(!r.tryBmdb)return Promise.resolve(r);
+  return bmdbSearchAsBooks(text).then(found=>{
+    if(found&&found.length)return{text:'Jeg fant dette i bibliotekets egen katalog (ekte søk i Metadatabrønnen):',books:found.map(b=>b.id),chips:['Anbefal en spennende krim som ikke er for blodig']};
+    return r;
+  }).catch(err=>{
+    console.error('BMDB-søk feilet:',err);
+    /* NB: err.stack og err.message gir ulikt innhold i ulike nettlesere – i Safari
+       inneholder err.stack KUN selve stabelrammene, ikke feilteksten, så den må
+       hentes fra err.message separat og ikke antas å ligge i stack. */
+    const msg=(err&&err.message)?String(err.message):String(err);
+    const stack=(err&&err.stack)?String(err.stack):'';
+    const detail=msg+(stack&&stack.indexOf(msg)===-1?'\n\n[stabel]\n'+stack:'');
+    return{
+      text:'Jeg prøvde å søke i bibliotekets katalog (Metadatabrønnen).\n\n'+(ON_CLAUDE_ARTIFACT
+        ?'Dette er forventet så lenge siden vises fra claude.ai: Claude sine delte sider tillater bare nettverkskall tilbake til seg selv og til Google Fonts, så kall til Metadatabrønnen blir alltid blokkert her – det gjelder uansett hvor lenge siden har vært publisert, ikke bare i en midlertidig forhåndsvisning. Skal ekte søk fungere, må siden driftes på en vanlig nettside utenfor Claude.'
+        :'Siden kjører nå utenfor Claude, så den faste sperren i Claudes delte sider er ikke årsaken denne gangen.')+
+        '\n\nTeknisk feildetalj (vis denne til den som feilsøker):\n'+detail,
+      chips:r.chips
+    };
+  });
+}
+function send(text){
+  text=text.trim();if(!text)return;
+  if(/^vis alle åpningstider$/i.test(text)){go('more');return}
+  if(/^vis alle arrangementer$/i.test(text)){go('events');return}
+  S.tab='chat';
+  S.msgs.forEach(m=>m.chips=null);
+  S.msgs.push({from:'me',text},{from:'bot',typing:true});
+  step(2);render();
+  const minDelay=new Promise(res=>setTimeout(res,900));
+  Promise.all([resolveReply(text),minDelay]).then(([r])=>{
+    S.msgs.pop();r.from='bot';S.msgs.push(r);
+    if(r.books)step(3);
+    render();
+  });
+}
+function step(n){if(n>S.journey)S.journey=n}
+
+/* ---------- tilstand ---------- */
+let S;
+function fresh(){
+  S={tab:'home',branch:'hoved',logged:false,msgs:[],sheet:null,res:null,journey:1,ev:'Alle',signed:{},cal:{},addr:'',patron:null,
+     loans:[{title:'Fjellvinter',author:'Per Ødegård',due:add(new Date(),2),c:['#4B6B5A','#D9C9A3']},{title:'Hagen om høsten',author:'Mari Sund',due:add(new Date(),16),c:['#8A6A12','#F3887C']}],
+     holds:[],hist:HIST.map(h=>({...h})),useHist:null,who:'kari',schoolDone:false,kids:[],
+     messages:[],wishlist:[],notifyChannel:'sms',digitalLoans:[],bookings:[]};
+  applyPatron(randomPatron());
+  S.msgs=[{from:'bot',text:'Hei! Jeg er bibliotekhjelperen i Lindevik bibliotek. Jeg kan anbefale bøker fra samlingen vår, søke i hele bibliotekets katalog og svare på spørsmål om åpningstider og arrangementer.',chips:['Anbefal en spennende krim som ikke er for blodig','Anbefal noe basert på det jeg har lånt','Når stenger biblioteket i dag?','Hva skjer for barn denne uka?']}];
+}
+
+/* ---------- visninger ---------- */
+function vHome(){
+  const now=new Date(),h=now.getHours(),greet=h<10?'God morgen':h<18?'God dag':'God kveld';
+  const b=br(S.branch),st=status(b,'reg'),mer=status(b,'mer');
+  const soon=[...S.loans,...S.kids.flatMap(k=>k.loans)].filter(l=>(l.due-now)/864e5<=3).length,kidLoans=S.kids.reduce((n,k)=>n+k.loans.length,0),ready=S.holds.filter(x=>x.ready).length;
+  const e=EV[0],ed=add(now,e.d);
+  const kidNames=S.kids.map(k=>k.name).join(' og ');
+  return `<div class="hero">
+    <small>${greet}${S.logged&&S.patron?', '+S.patron.fn:''}</small>
+    <h1 class="serif">Hva vil du lese i dag?</h1>
+    <form class="ask" data-f="home"><input name="q" aria-label="Spør eller søk" placeholder="Spør om bøker, tider eller arrangementer" autocomplete="off"><button aria-label="Send">${I.send}</button></form>
+    <div class="chips">${['Anbefal en spennende krim som ikke er for blodig','Når stenger biblioteket i dag?','Bøker til barn'].map(c=>`<button class="chip" data-chip="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+  </div>
+  <div class="pad">
+    ${closureSoon()?`<div class="card notice"><h3>Hovedbiblioteket stenger for oppussing 11. til 30. januar</h3><p>Bestilte bøker kan du hente og levere i et midlertidig rom i Storgata 4. Solbakken og Havna har vanlig åpningstid.</p></div>`:''}
+    <div class="card">
+      <div class="seg" role="group" aria-label="Velg bibliotek">${BR.map(r=>`<button data-br="${r.id}" aria-pressed="${r.id===S.branch}">${r.name}</button>`).join('')}</div>
+      <div class="status"><span class="dot ${st.on?'on':''}"></span><div><div class="big">${st.head}</div><div class="muted sm">${st.sub} · ${b.addr}</div></div></div>
+      <p class="sm" style="margin:10px 0 0">${mer?`Meråpent ${mer.on?'nå til 22.00':'07.00 til 22.00'} med lånekort og PIN`:'Ingen meråpent tilbud her'}</p>
+      <button class="link" data-go="more">Se alle åpningstider</button>
+    </div>
+    <div class="card">
+      <p class="label">Min side</p>
+      ${S.logged?`<div class="row"><div><div class="big">${S.loans.length} lån${S.holds.length?' og '+S.holds.length+' reservasjon'+(S.holds.length>1?'er':''):''}</div><div class="sm ${soon?'':'muted'}" style="${soon?'color:var(--warn);font-weight:700':''}">${ready?ready+' klar til henting':soon?soon+' lån i familien må leveres innen tre dager':'Ingenting haster'}</div>${kidNames?`<div class="sm muted">${esc(kidNames)} har ${kidLoans} lån</div>`:''}</div><button class="btn sm" data-go="minside">Åpne</button></div>`
+      :`<div class="row"><span class="sm muted">Logg inn for å se lån, fornye og reservere.</span><button class="btn sm primary" data-login="1">Logg inn</button></div>`}
+    </div>
+    <div class="card">
+      <div class="row"><div><p class="label" style="margin:0">Digitale bøker</p><p class="sm muted" style="margin:2px 0 0">Søk i katalogen og lån e-bøker og lydbøker du kan lese og lytte til i appen.</p></div><button class="btn sm" data-go="digital">Åpne</button></div>
+    </div>
+    <div class="card">
+      <div class="row"><div><p class="label" style="margin:0">Tjenester og tilbud</p><p class="sm muted" style="margin:2px 0 0">Wifi, print, møterom, symaskin, frøbibliotek og mer.</p></div><button class="btn sm" data-go="tjenester">Åpne</button></div>
+    </div>
+    ${S.logged&&S.useHist===null?`<div class="card"><p class="label">Anbefalinger til deg</p><p class="sm" style="margin:0 0 12px">Vil du få forslag basert på det du har lånt før, for eksempel neste bok i en serie? Historikken brukes bare i appen, og du kan slette den når du vil.</p><div style="display:flex;gap:8px"><button class="btn sm primary" data-hist="on">Ja takk</button><button class="btn sm" data-hist="off">Nei takk</button></div></div>`:''}
+    ${(()=>{const rr=myRecs();return rr.length?`<p class="label" style="margin-top:6px">Til deg, basert på det du har lånt</p><div class="shelf" style="margin-bottom:18px">${rr.map(x=>{const b=book(x.id);return`<button data-book="${x.id}">${cover(b)}<div class="t">${esc(b.title)}</div><div class="sm muted" style="font-size:12.5px;line-height:1.3">${esc(x.why)}</div></button>`}).join('')}</div>`:''})()}
+    <p class="label" style="margin-top:6px">Bibliotekarene anbefaler</p>
+    <div class="shelf" style="margin-bottom:18px">${['b3','b5','b7','b1','b6'].map(id=>{const x=book(id);return`<button data-book="${id}">${cover(x)}<div class="t">${esc(x.title)}</div></button>`}).join('')}</div>
+    <div class="card"><p class="label">Neste arrangement</p><div class="ev"><div class="date"><b>${ed.getDate()}</b><span>${MON[ed.getMonth()].slice(0,3)}</span></div><div><h3 style="font-size:17px">${e.title}</h3><div class="sm muted">${DAYS[ed.getDay()]} ${hh(e.t)} · ${br(e.br).name}</div><button class="link" data-go="events">Se hva som skjer</button></div></div></div>
+    <p class="sm muted" style="text-align:center">Bøker, arrangementer og personer i denne prototypen er oppdiktet, bortsett fra ekte treff fra Metadatabrønnen i chatten.</p>
+  </div>`;
+}
+function digitalBtns(b){
+  if(!b.formats||!b.formats.length)return'';
+  let h='';
+  if(b.formats.includes('E-bok')){const has=S.digitalLoans.some(x=>x.id===b.id&&x.kind==='ebok');h+=has?`<button class="btn sm" data-openread="${b.id}" data-kind="ebok">Les e-boken</button>`:`<button class="btn sm" data-digitallend="${b.id}" data-kind="ebok">Lån som e-bok</button>`}
+  if(b.formats.includes('Lydbok')){const has=S.digitalLoans.some(x=>x.id===b.id&&x.kind==='lyd');h+=has?`<button class="btn sm" data-openread="${b.id}" data-kind="lyd">Lytt til lydboken</button>`:`<button class="btn sm" data-digitallend="${b.id}" data-kind="lyd">Lån som lydbok</button>`}
+  return h;
+}
+function bkCard(id,why){
+  const b=book(id);if(!b)return'';
+  const a=availText(b);why=why||b.why;
+  const meta=[esc(b.author)].concat(b.formats&&b.formats.length?[esc(b.formats.join(', '))]:[]).join(' · ');
+  const wished=S.wishlist.includes(id);
+  return `<div class="bk">${cover(b)}<div style="flex:1"><h3 class="serif">${esc(b.title)}${b.real?'<span class="pill real">Ekte · simulert beholdning</span>':''}</h3><p class="muted">${meta}</p><p class="why">${esc(why)}</p><p class="avail ${a.ok?'':'q'}">${esc(a.t)}</p><div class="acts"><button class="btn sm primary" data-res="${id}">Reserver</button><button class="btn sm" data-book="${id}">Les mer</button><button class="btn sm" data-wish="${id}" aria-pressed="${wished}">${wished?'★ På huskelisten':'☆ Huskeliste'}</button>${digitalBtns(b)}</div></div></div>`;
+}
+function vChat(){
+  const m=S.msgs.map(x=>{
+    if(x.typing)return`<div class="msg bot typing" aria-label="Skriver"><span></span><span></span><span></span></div>`;
+    let h=`<div class="msg ${x.from}">${esc(x.text)}</div>`;
+    if(x.books)h+=x.books.map(id=>bkCard(id,x.reasons&&(x.reasons.find(z=>z.id===id)||{}).why)).join('');
+    if(x.events)h+=x.events.map(e=>{const d=add(new Date(),e.d);return`<div class="bk"><div class="date"><b>${d.getDate()}</b><span>${MON[d.getMonth()].slice(0,3)}</span></div><div><h3>${e.title}</h3><p class="muted">${DAYS[d.getDay()]} ${hh(e.t)} · ${br(e.br).name}</p><p>${e.desc}</p>${calBtn(EV.indexOf(e))}</div></div>`}).join('');
+    if(x.chips)h+=`<div class="chips light">${x.chips.map(c=>`<button class="chip" data-chip="${esc(c)}">${esc(c)}</button>`).join('')}</div>`;
+    return h;
+  }).join('');
+  return `<div class="chat"><div class="topbar"><h1 class="serif">Bibliotekhjelperen</h1><div class="sm muted">Anbefaler fra vår egen samling, og søker i hele katalogen (Metadatabrønnen) om den ikke kjenner igjen forslaget</div></div>
+  <div class="msgs" id="msgs" aria-live="polite">${m}</div>
+  <form class="composer" data-f="chat"><input name="q" aria-label="Skriv en melding" placeholder="Skriv et spørsmål, en tittel eller en forfatter" autocomplete="off"><button aria-label="Send">${I.send}</button></form>
+  <p class="disclaim">Hjelperen kan ta feil. Spør en bibliotekar hvis du er usikker.</p></div>`;
+}
+const daysLeft=d=>Math.ceil((d-new Date())/864e5);
+function loanItem(l,i){const w=daysLeft(l.due)<=3;return`<div class="item">${cover({title:l.title,author:l.author,c:l.c})}<div style="flex:1"><h3 class="serif">${esc(l.title)}</h3><div class="sm muted">${esc(l.author)}${l.src?' · Lånt på '+esc(l.src.startsWith('Skole')?l.src.charAt(0).toLowerCase()+l.src.slice(1):l.src):''}</div><span class="pill ${w?'w':'n'}">Leveres innen ${dlong(l.due)}</span><div><button class="link" data-renew="${i}">Forny lånet</button></div></div></div>`}
+function libCard(name,num,bg,note,lost){
+  return `<div class="libcard" ${bg?`style="background:linear-gradient(135deg,${bg},${bg}cc)"`:''}><div class="row"><div><div style="opacity:.85;font-size:13px">Digitalt lånekort</div><div style="font-weight:700;font-size:18px">${esc(name)}</div></div><div class="serif" style="font-size:22px;color:#FBD27A">L</div></div>
+  <div class="bars" aria-label="Strekkode for lånekort ${num}">${Array.from({length:44},(_,i)=>`<i style="flex:${[1,2,1,3,1,1,2][(i+num.length)%7]}"></i>`).join('')}</div>
+  <div style="font-size:13px;margin-top:6px;opacity:.9">${num} · Samme nummer som det fysiske kortet</div>
+  ${note?`<div style="font-size:13px;margin-top:4px;opacity:.9">${lost?'Det fysiske kortet er sperret. Det digitale kortet virker.':note+' er også i bruk. Begge virker.'}</div>`:''}</div>`;
+}
+function vMinSide(){
+  if(!S.logged)return`<div class="topbar"><h1 class="serif">Min side</h1></div><div class="pad"><div class="card"><h3 style="margin-bottom:8px">Logg inn for å se Min side</h3><p class="muted sm" style="margin:0 0 14px">Du logger inn med elektronisk ID. Da kan du se og fornye lån, følge reservasjoner, lese beskjeder, bruke huskelisten og styre varslene dine – også for barna dine.</p><button class="btn primary full" data-login="1">Logg inn</button></div></div>`;
+  const people=[{id:'kari',name:'Meg'},...S.kids.map(k=>({id:k.id,name:k.name}))];
+  const seg=`<div class="seg" role="group" aria-label="Velg person">${people.map(p=>`<button data-who="${p.id}" aria-pressed="${S.who===p.id}">${p.name}</button>`).join('')}</div>`;
+  if(S.who!=='kari'){
+    const k=S.kids.find(x=>x.id===S.who),soon=k.loans.filter(l=>daysLeft(l.due)<=3).length;
+    return `<div class="topbar"><h1 class="serif">${esc(k.name)}, ${k.age} år</h1><div class="sm muted">Du er registrert som foresatt</div></div><div class="pad">${seg}
+    ${libCard(k.name,k.card,k.bg,k.cardNote,k.lost)}
+    <div class="card"><div class="row"><p class="label" style="margin:0">${k.loans.length} lån${soon?' · '+soon+' må leveres snart':''}</p><button class="link" data-renew="all">Forny alle</button></div>${k.loans.map(loanItem).join('')}</div>
+    ${(()=>{const nx=k.loans.map(l=>BOOKS.find(b=>b.title===l.title)).filter(b=>b&&b.series).map(b=>seriesOf(b).find(x=>x.no===b.no+1)).filter(x=>x&&!k.loans.some(l=>l.title===x.title));return nx.length?`<div class="card"><p class="label">Neste i serien for ${esc(k.name)}</p>${nx.map(x=>`<div class="item">${cover(x)}<div style="flex:1"><h3 class="serif">${esc(x.title)}</h3><div class="sm muted">Bok ${x.no} i serien ${esc(x.series)}</div><span class="avail ${availText(x).ok?'':'q'}" style="display:block;margin-top:4px">${esc(availText(x).t)}</span><button class="link" data-book="${x.id}">Se boka</button></div></div>`).join('')}</div>`:''})()}
+    <div class="card"><p class="label">Slik henger kortene sammen</p><p class="sm" style="margin:0 0 8px">${esc(k.name)} kan bruke det fysiske kortet på skolebesøk og i biblioteket. Lånene dukker opp her med en gang. Det digitale kortet har samme nummer og kan vises på telefonen din.</p>
+    ${k.lost?'<span class="pill w">Fysisk kort sperret</span>':`<button class="link" data-lost="${k.id}">Meld det fysiske kortet tapt</button>`}</div>
+    <div class="card"><p class="label">Varsler</p><p class="sm" style="margin:0">Du får ${S.notifyChannel==='push'?'push i appen':'SMS'} når ${esc(k.name)} har lån som snart må leveres.</p></div>
+    </div>`;
+  }
+  const holds=S.holds.map(x=>{
+    const b=book(x.id);
+    const confirmUi=x.ready&&x.needsConfirm?`<div style="margin-top:8px"><p class="sm" style="margin:0 0 6px;color:var(--warn);font-weight:700">Svar innen ${dlong(x.confirmBy)}, ellers går den til neste på ventelisten</p><div style="display:flex;gap:8px"><button class="btn sm primary" data-confirmhold="${x.hid}">Jeg vil fortsatt ha den</button><button class="btn sm" data-releasehold="${x.hid}">Nei, gi den videre</button></div></div>`
+      :x.confirmed?`<span class="pill ok" style="margin-top:6px;display:inline-block">Bekreftet</span>`:'';
+    return`<div class="item"><div style="display:flex;gap:12px;width:100%"><div style="flex:none">${cover(b,'mini')}</div><div style="flex:1"><h3 class="serif">${esc(b.title)}</h3><div class="sm muted">${x.method==='post'?'Rett hjem til '+esc(S.addr):'Klikk og hent på '+br(x.branch).name}</div><span class="pill ${x.ready||x.sent?'ok':'n'}">${esc(x.status)}</span>${confirmUi}</div></div></div>`;
+  }).join('');
+  const kids=S.kids.map(k=>{const soon=k.loans.filter(l=>daysLeft(l.due)<=3).length;return`<button class="opt" data-who="${k.id}" style="align-items:center;margin-bottom:10px"><span class="ic" style="background:${k.bg};color:#fff;font-weight:700">${k.name[0]}</span><span style="flex:1"><h3>${esc(k.name)}, ${k.age} år</h3><p>${k.loans.length} lån${soon?` · <b style="color:var(--warn)">${soon} må leveres snart</b>`:' · ingenting haster'}</p></span><span aria-hidden="true" style="font-size:22px;color:var(--muted)">›</span></button>`}).join('');
+  const wish=S.wishlist.map(id=>{const b=book(id);if(!b)return'';return`<div class="item">${cover(b,'mini')}<div style="flex:1"><h3 class="serif" style="font-size:15px">${esc(b.title)}</h3><p class="muted sm" style="margin:2px 0 6px">${esc(b.author)}</p><div style="display:flex;gap:8px"><button class="btn sm primary" data-res="${id}">Reserver</button><button class="link" data-wish="${id}">Fjern</button></div></div></div>`}).join('');
+  const msgs=S.messages.slice(0,8).map(m=>`<div class="row sm" style="padding:8px 0;border-bottom:1px solid var(--line);align-items:flex-start"><div><b>${esc(m.title)}</b><div class="muted">${esc(m.text)}</div></div><span class="muted" style="white-space:nowrap;margin-left:8px">${timeAgo(m.when)}</span></div>`).join('');
+  const patronOpts=PATRONS.slice().sort((a,b)=>pname(a).localeCompare(pname(b),'nb')).map(p=>`<option value="${p.id}" ${S.patron&&S.patron.id===p.id?'selected':''}>${esc(pname(p))}${CHILDREN_BY_PARENT[p.id]?' (med barn)':''}</option>`).join('');
+  return `<div class="topbar"><h1 class="serif">Min side</h1></div><div class="pad">${seg}
+    ${libCard(S.patron?pname(S.patron):'',S.patron?cardNumberFor(S.patron.id):'','','',false)}
+    ${S.patron?`<div class="card"><p class="label">Min profil</p><p class="sm" style="margin:0 0 4px">${esc(S.addr)}</p><p class="sm muted" style="margin:0 0 8px">Telefon ${esc(S.patron.tlf)} (fiktivt nummer i denne prototypen, skal ikke ringes)</p>${S.patron.int&&S.patron.int.length?`<div class="chips light" style="padding:0">${S.patron.int.map(i=>`<span class="pill n">${esc(i)}</span>`).join(' ')}</div>`:''}</div>`:''}
+    ${S.kids.length?`<div class="card"><div class="row"><p class="label" style="margin:0">Barna mine</p><button class="link" data-renewkids="1">Forny alt for barna</button></div>${kids}</div>`:''}
+    ${holds?`<div class="card"><p class="label">Reservasjoner</p>${holds}</div>`:''}
+    <div class="card"><div class="row"><p class="label" style="margin:0">Mine lån</p><button class="link" data-renew="all">Forny alle</button></div>${S.loans.map(loanItem).join('')}</div>
+    ${S.digitalLoans.length?`<div class="card"><div class="row"><p class="label" style="margin:0">Mine digitale lån</p><button class="link" data-go="digital">Åpne</button></div><p class="sm muted" style="margin:0">${S.digitalLoans.length} e-bok${S.digitalLoans.length>1?'er':''}/lydbok${S.digitalLoans.length>1?'er':''} lånt</p></div>`:''}
+    <div class="card"><div class="row"><p class="label" style="margin:0">Huskeliste</p></div>${wish||'<p class="sm muted" style="margin:0">Ingenting på huskelisten ennå. Trykk ☆ på en bok for å legge den til.</p>'}</div>
+    <div class="card"><p class="label">Beskjeder</p>${msgs||'<p class="sm muted" style="margin:0">Ingen beskjeder ennå.</p>'}</div>
+    <div class="card"><p class="label">Lånehistorikk</p>${S.useHist?(S.hist.length?S.hist.map(h=>`<div class="row sm" style="padding:6px 0;border-bottom:1px solid var(--line)"><span>${esc(book(h.id).title)}</span><span class="muted">Levert i ${h.when}</span></div>`).join(''):'<p class="sm muted" style="margin:0">Historikken er tom.</p>')+`<div style="display:flex;gap:14px;flex-wrap:wrap"><button class="link" data-hist="off">Slå av anbefalinger</button>${S.hist.length?'<button class="link" data-hist="clear">Slett historikken</button>':''}</div>`:`<p class="sm" style="margin:0 0 6px">Lånehistorikken brukes ikke. Slå den på for å få forslag som neste bok i en serie.</p><button class="link" data-hist="on">Slå på anbefalinger</button>`}</div>
+    <div class="card"><p class="label">Varsler</p><p class="sm" style="margin:0 0 10px">Få beskjed når en reservasjon er klar, eller når en bok du venter på blir ledig. Du må bekrefte innen tre dager at du fortsatt vil ha den, ellers går den videre til neste på ventelisten.</p>
+    <div class="seg" role="group" aria-label="Varslingskanal"><button data-notifych="push" aria-pressed="${S.notifyChannel==='push'}">Push i appen</button><button data-notifych="sms" aria-pressed="${S.notifyChannel==='sms'}">SMS</button></div>
+    ${S.notifyChannel==='sms'?`<p class="sm muted" style="margin-top:8px">Til ${S.patron?esc(S.patron.tlf):'telefonnummeret ditt'} (fiktivt nummer i denne prototypen).</p>`:''}</div>
+    <div class="card"><p class="label">Bytt bruker (demo)</p><p class="sm muted" style="margin:0 0 8px">Bytt til en annen fiktiv bibliotekbruker for å vise appen med andre navn, adresser og barn.</p><select data-patronswitch aria-label="Bytt demobruker" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--s2);font-size:15px">${patronOpts}</select></div>
+  </div>`;
+}
+function vEvents(){
+  const now=new Date(),list=EV.filter(e=>S.ev==='Alle'||e.aud===S.ev);
+  return `<div class="topbar"><h1 class="serif">Hva skjer</h1></div><div class="pad">
+  <div class="seg" role="group" aria-label="Filtrer">${['Alle','Barn','Voksne'].map(f=>`<button data-ev="${f}" aria-pressed="${f===S.ev}">${f}</button>`).join('')}</div>
+  ${list.map(e=>{const d=add(now,e.d),i=EV.indexOf(e);return`<div class="card ev"><div class="date"><b>${d.getDate()}</b><span>${MON[d.getMonth()].slice(0,3)}</span></div><div style="flex:1"><h3 style="font-size:17px">${e.title}</h3><div class="sm muted">${DAYS[d.getDay()]} ${hh(e.t)} · ${br(e.br).name} · ${e.aud}</div><p class="sm" style="margin:6px 0 8px">${e.desc}</p>${e.sign?(S.signed[i]?'<span class="pill ok">Du er påmeldt</span>':`<button class="btn sm" data-sign="${i}">Meld deg på</button>`):'<span class="pill n">Gratis, ingen påmelding</span>'}<div>${calBtn(i)}</div></div></div>`}).join('')}
+  </div>`;
+}
+/* ---------- digitale bøker (lån og les/lytt i appen, søk gjenbruker ekte BMDB-søk i Spør) ---------- */
+function vDigital(){
+  const shelf=BOOKS.filter(x=>x.formats&&(x.formats.includes('Lydbok')||x.formats.includes('E-bok')));
+  const loans=S.digitalLoans.map(dl=>{const b=book(dl.id);if(!b)return'';return `<div class="item">${cover(b,'mini')}<div style="flex:1"><h3 class="serif" style="font-size:15px">${esc(b.title)}${b.real?'<span class="pill real">Ekte · simulert format</span>':''}</h3><p class="muted sm" style="margin:2px 0 8px">${esc(b.author)} · ${dl.kind==='lyd'?'Lydbok':'E-bok'}</p><button class="btn sm primary" data-openread="${b.id}" data-kind="${dl.kind}">${dl.kind==='lyd'?'Fortsett å lytte':'Fortsett å lese'}</button></div></div>`}).join('');
+  return `<div class="topbar"><h1 class="serif">Digitale bøker</h1></div><div class="pad">
+  <form class="ask" data-f="home"><input name="q" aria-label="Søk i katalogen" placeholder="Søk etter tittel eller forfatter" autocomplete="off"><button aria-label="Send">${I.send}</button></form>
+  <p class="sm muted" style="margin:6px 0 16px">Søket bruker det samme ekte katalogsøket som Spør-fanen, mot Bibliotekenes Metadatabrønn, og tar deg dit med svaret.</p>
+  ${loans?`<div class="card"><p class="label">Mine digitale lån</p>${loans}</div>`:''}
+  <p class="label">E-bøker og lydbøker å prøve</p>
+  <div class="shelf" style="margin-bottom:18px">${shelf.map(x=>`<button data-book="${x.id}">${cover(x)}<div class="t">${esc(x.title)}</div></button>`).join('')}</div>
+  <p class="sm muted" style="text-align:center">Les og lytt direkte i appen. Innholdet du ser er demotekst og en animert fremdriftslinje, ikke bøkenes faktiske tekst eller lyd.</p>
+  </div>`;
+}
+/* ---------- tjenester og tilbud ---------- */
+function vTjenester(){
+  const cats=[...new Set(SERVICES.map(s=>s.cat))];
+  return `<div class="topbar"><h1 class="serif">Tjenester og tilbud</h1></div><div class="pad">
+  <p class="sm muted" style="margin:0 0 14px">Biblioteket er mer enn bøker. Her er noen av tjenestene og tilbudene du finner hos oss.</p>
+  ${cats.map(cat=>`<div class="card"><p class="label">${esc(cat)}</p>${SERVICES.filter(s=>s.cat===cat).map(s=>{
+    const booked=S.bookings.find(x=>x.svc===s.id);
+    return `<div class="item"><div style="flex:1"><h3 class="serif" style="font-size:16px">${esc(s.title)}</h3><p class="sm muted" style="margin:4px 0 8px">${esc(s.desc)}</p>${s.book?(booked?`<span class="pill ok">Booket · ${br(s.br).name} · ${dlong(booked.when)}</span>`:`<button class="btn sm primary" data-svc="${s.id}">Book</button>`):'<span class="pill n">Ingen booking nødvendig</span>'}</div></div>`;
+  }).join('')}</div>`).join('')}
+  <p class="sm muted" style="text-align:center">Booking er simulert og legger kun en beskjed i Min side. Ingen ekte reservasjon av rom eller utstyr skjer.</p>
+  </div>`;
+}
+function vMore(){
+  const now=new Date(),today=now.getDay();
+  const hol=Object.keys(HOL).filter(k=>k>=key(now)).sort().slice(0,4);
+  return `<div class="topbar"><h1 class="serif">Åpningstider og mer</h1></div><div class="pad">
+  <div class="card"><div class="row"><div><p class="label" style="margin:0">Digitale bøker</p><p class="sm muted" style="margin:2px 0 0">E-bøker og lydbøker fra katalogen</p></div><button class="btn sm" data-go="digital">Åpne</button></div></div>
+  <div class="card"><div class="row"><div><p class="label" style="margin:0">Tjenester og tilbud</p><p class="sm muted" style="margin:2px 0 0">Wifi, print, rom, symaskin, frø og mer</p></div><button class="btn sm" data-go="tjenester">Åpne</button></div></div>
+  ${BR.map(b=>{const st=status(b,'reg');return`<div class="card"><div class="row"><h3>${b.name}</h3><span class="pill ${st.on?'ok':'w'}">${st.on?'Åpent nå':'Stengt nå'}</span></div><div class="sm muted" style="margin:2px 0 8px">${b.addr}${b.closed&&closureSoon()?' · Stengt for oppussing 11. til 30. januar':''}</div>
+  <table><thead><tr><th>Dag</th><th class="n">Betjent</th><th class="n">Meråpent</th></tr></thead><tbody>${ORDER.map(d=>{const r=b.reg[d],m=b.mer&&b.mer[d];return`<tr class="${d===today?'today':''}"><td>${DAYS[d][0].toUpperCase()+DAYS[d].slice(1)}</td><td class="n">${r?hh(r[0])+'–'+hh(r[1]):'Stengt'}</td><td class="n">${m?hh(m[0])+'–'+hh(m[1]):'Nei'}</td></tr>`}).join('')}</tbody></table></div>`}).join('')}
+  <div class="card"><p class="label">Hva er meråpent?</p><p class="sm" style="margin:0">Du kan låne, levere og lese uten betjening. Lås deg inn med lånekort og PIN-kode. Barn under 15 år må ha med en voksen.</p></div>
+  <div class="card"><p class="label">Kommende fridager</p><p class="sm" style="margin:0 0 8px">Betjent bibliotek er stengt. Meråpent er som vanlig.</p>${hol.map(k=>{const d=new Date(k+'T00:00');return`<div class="row sm" style="padding:6px 0;border-bottom:1px solid var(--line)"><span>${HOL[k]}</span><span class="muted">${dlong(d)}</span></div>`}).join('')}</div>
+  <div class="card"><details><summary>Om prototypen</summary><div class="sm">
+  <p>Prototypen simulerer en kundereise fra spørsmål til lånt bok. Alt skjer i nettleseren, og ingenting lagres.</p>
+  <p>Chatbotens sjanger- og stemningsforslag (for eksempel «spennende krim som ikke er for blodig») er kuraterte eksempler fra en liten, oppdiktet samling – Metadatabrønnen har ingen metadata for «hvor blodig» en bok er. Spør du derimot etter en konkret tittel eller forfatter den ikke kjenner igjen, prøver den å søke i ekte tid mot Bibliotekenes Metadatabrønn (samme tjeneste som i Digitale bøker, og uten pålogging) – ${ON_CLAUDE_ARTIFACT
+    ?'men <b>dette ekte søket kan ikke fungere når siden vises fra claude.ai, slik du gjør nå</b>. Claude sine delte sider kjører i en fast sikkerhetssandkasse som bare tillater nettverkskall tilbake til siden selv og til Google Fonts; kall til alle andre nettsteder, inkludert Metadatabrønnen, blir alltid blokkert her. Dette er ikke noe som kan rettes med mer kode i selve appen – det gjelder enhver side som er publisert som et Claude-dokument. Skal det ekte søket virke, må denne HTML-filen driftes på en vanlig nettside utenfor Claude, for eksempel bibliotekets egen hosting, GitHub Pages eller lignende; selv da er det uprøvd om Metadatabrønnen tillater søk direkte fra nettleseren (såkalt CORS) – lar den det ikke, trengs en liten tjener som videresender søket.'
+    :'<b>du ser nå på siden driftet utenfor Claude</b>, så sperren over gjelder ikke lenger her. Om søket likevel ikke gir treff, er det enten fordi Metadatabrønnen ikke tillater kall direkte fra en nettleser (CORS) eller en annen nettverksbegrensning der denne siden kjører – se README-filen som fulgte med denne versjonen for hvordan dere sjekker hvilket av de to det er, og en liten reserveløsning (proxy) hvis det er CORS.'
+  } Skulle dette slå feil, får du en forklarende feilmelding i chatten i stedet for et resultat. Beholdning per filial vil uansett fortsatt være simulert, siden det krever en kobling til bibliotekets utlånssystem (Bibliofil), ikke til Metadatabrønnen.</p>
+  <p>Innlogging er simulert, med et valg mellom BankID, BankID på mobil, Vipps og MinID for å vise hvordan det kan oppleves. I praksis vil biblioteket koble til ID-porten – det offentliges felles innlogging, som dekker BankID, BankID på mobil og MinID – og eventuelt Vipps Innlogging i tillegg, begge via en sikker backend som ikke finnes i selve denne prototypen. Adressen hentes da fra Folkeregisteret.</p>
+  <p>Rett hjem i postkassen koster 29 kroner med returkonvolutt inkludert. Brukeren betaler med Vipps. Betalingen er simulert, og ingen ekte forespørsel sendes. At leveringen tar 2 til 4 virkedager, er en antakelse som må avklares.</p>
+  <p>Legg i kalenderen er simulert. I en ekte app åpner knappen telefonens egen kalender med arrangementet ferdig utfylt.</p>
+  <p>Anbefalinger basert på lånehistorikk krever at brukeren sier ja. Historikken kan slås av og slettes. Appen foreslår neste bok i en serie og bøker som ligner det brukeren har lånt.</p>
+  <p>Barnas lånekort er knyttet til foresatt. Lån gjort med det fysiske kortet, for eksempel på skolebesøk, vises i appen med en gang. Skolebesøket kan simuleres fra panelet ved siden av telefonen, eller med knappen under, hvis den innloggede demobrukeren har registrerte barn.</p>
+  <p>Tiden er komprimert. Varselet om at boka er klar kommer etter noen sekunder.</p>
+  <p>Bibliotekbrukerne i appen er hentet fra et vedlagt regneark med 100 oppdiktede personer (og 50 barn knyttet til noen av dem). Det finnes ingen fødselsnummer i datasettet, bare fødselsdato, og telefonnumrene er tilfeldig genererte og skal ikke ringes. Du kan bytte mellom alle 100 i Min side, under «Bytt bruker (demo)».</p>
+  <p>Digitale bøker viser et lite utvalg bøker fra samlingen som har e-bok og/eller lydbok som format. Søkefeltet der bruker det samme ekte katalogsøket mot Metadatabrønnen som er forklart over, og ${ON_CLAUDE_ARTIFACT?'er derfor blokkert av samme grunn når siden vises fra claude.ai':'kan derfor fungere eller feile av nøyaktig samme grunn som forklart over'}. Når søket faktisk kan kjøre, vil alle treff derfra få simulert format, siden selve søket ikke gir informasjon om e-bok eller lydbok. Selve lesingen og avspillingen er uansett alltid demotekst og en animert fremdriftslinje, ikke ekte bokinnhold eller lydfiler. En ekte løsning krever avtale med en leverandør av e-bøker og lydbøker, for eksempel gjennom Bibliotekenes digitale utlånsplattformer.</p>
+  <p>Tjenester og tilbud er bygget etter kategoriene i oppgaven (wifi, print, aviser, lokalhistorie, møterom, symaskin, frøbibliotek og digital hjelp). Jeg fikk ikke hentet referansesiden tnb.no/nb/tjenester for å se nøyaktig hvordan Tønsberg bibliotek har løst dette i praksis, siden nettsiden ikke lot seg laste ned i denne økten – si gjerne fra om du har konkret innhold derfra du vil at vi skal bruke i stedet. Booking av rom og utstyr er simulert, og legger kun en beskjed i Min side, uten ekte reservasjon.</p></div></details></div>
+  ${S.kids.length?`<button class="btn full" data-school="1" style="margin-bottom:10px">Simuler skolebesøk for ${esc(S.kids[0].name)}</button>`:''}<button class="btn full" data-reset="1">Start demoen på nytt</button>
+  </div>`;
+}
+
+const calBtn=i=>S.cal[i]?'<span class="pill ok" style="margin-top:8px">Lagt i kalenderen</span>':`<button class="link" data-cal="${i}">Legg i kalenderen</button>`;
+function shCal(i){
+  const e=EV[i],d=add(new Date(),e.d),b=br(e.br);
+  return `<h2 style="font-size:22px;margin-bottom:6px">Legg i kalenderen</h2><p class="muted" style="margin-top:0">Arrangementet legges i kalenderen på telefonen din med påminnelse.</p>
+  <div class="sum"><div><span>Hva</span><span>${e.title}</span></div><div><span>Når</span><span>${dlong(d)}</span></div><div><span>Tid</span><span>${hh(e.t)} til ${hh(e.t+e.dur)}</span></div><div><span>Hvor</span><span>${b.name}, ${b.addr}</span></div><div><span>Påminnelse</span><span>Dagen før</span></div></div>
+  <button class="btn primary full" data-act="addcal">Legg til</button><button class="btn full" style="margin-top:10px;border:0;background:none" data-close="1">Avbryt</button>`;
+}
+
+/* ---------- ark: tjenestebooking og digital lesing/lytting (alt simulert) ---------- */
+function shService(id){
+  const s=SERVICES.find(x=>x.id===id);
+  const booked=S.bookings.find(x=>x.svc===id);
+  if(booked)return `<h2 style="font-size:22px;margin-bottom:6px">${esc(s.title)}</h2><p class="muted" style="margin-top:0">Booket · ${br(s.br).name} · ${dlong(booked.when)}</p><button class="btn full" data-close="1">Lukk</button>`;
+  return `<h2 style="font-size:22px;margin-bottom:6px">${esc(s.title)}</h2><p class="muted" style="margin-top:0">${esc(s.desc)}</p>
+  <div class="sum"><div><span>Sted</span><span>${br(s.br).name}</span></div><div><span>Når</span><span>${dlong(add(new Date(),1))}, kl. 14.00 til 15.00</span></div></div>
+  <button class="btn primary full" data-act="bookservice">Bekreft booking</button>
+  <button class="btn full" style="margin-top:10px;border:0;background:none" data-close="1">Avbryt</button>
+  <p class="sm muted" style="text-align:center;margin-bottom:0">Simulert – ingen ekte reservasjon sendes.</p>`;
+}
+function shReader(id){
+  const b=book(id);
+  return `<h2 style="font-size:22px;margin-bottom:4px">${esc(b.title)}</h2><p class="muted" style="margin-top:0">${esc(b.author)} · E-bok</p>
+  <div class="card" style="max-height:320px;overflow:auto;line-height:1.7;font-size:15.5px">
+  <p class="sm muted" style="margin-top:0"><i>Demotekst – ikke bokas faktiske innhold.</i></p>
+  <p><b>Kapittel 1</b></p>
+  <p>${esc(b.desc)}</p>
+  <p>Regnet trommet mot vinduet, og lyset fra lampen kastet lange skygger over bordet. Dette er plassholdertekst som viser hvordan en e-bokleser i appen kan se ut, med vanlig brødtekst, avsnitt og god lesbarhet på telefon.</p>
+  <p>Slik ville lesingen fortsatt, side for side, i en ekte løsning koblet til en leverandør av e-bøker.</p>
+  </div>
+  <p class="sm muted" style="margin-top:10px">Simulert leser. Ingen ekte bokfil vises.</p>
+  <button class="btn full" style="margin-top:6px" data-close="1">Lukk</button>`;
+}
+function shPlayer(id){
+  const b=book(id);
+  return `<h2 style="font-size:22px;margin-bottom:4px">${esc(b.title)}</h2><p class="muted" style="margin-top:0">${esc(b.author)} · Lydbok</p>
+  <div class="card" style="text-align:center;padding:26px 16px">
+    <div style="width:100%;height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-bottom:14px"><div id="playerbar" style="height:100%;width:6%;background:var(--accent);transition:width 15s linear"></div></div>
+    <p class="sm muted" style="margin:0 0 14px">Kapittel 1 · demo-avspilling</p>
+    <button class="btn primary" data-act="playsim">▶ Spill av</button>
+  </div>
+  <p class="sm muted" style="margin-top:10px">Simulert avspiller. Ingen ekte lydfil spilles av.</p>
+  <button class="btn full" style="margin-top:6px" data-close="1">Lukk</button>`;
+}
+
+/* ---------- ark: bokdetaljer og reservasjon ---------- */
+function shBook(id){
+  const b=book(id);
+  return `<div style="display:flex;gap:16px;align-items:flex-end;margin-bottom:14px"><div style="width:110px;flex:none">${cover(b)}</div><div><p class="label" style="margin:0">${esc(b.genre||'')}${b.real?' <span class="pill real">Ekte · simulert beholdning</span>':''}</p><h2 class="serif" style="font-size:24px">${esc(b.title)}</h2><div class="muted">${esc(b.author)}</div></div></div>
+  ${b.formats&&b.formats.length?`<div class="chips light" style="padding-top:0">${b.formats.map(f=>`<span class="pill n">${f}</span>`).join(' ')}</div>`:''}
+  <p>${esc(b.desc)}</p>
+  <p class="why sm">Anbefalt fordi den har ${esc((b.why||'').toLowerCase())}.</p>
+  ${b.series?`<div class="card" style="padding:12px 14px"><p class="label">Bok ${b.no} av ${seriesOf(b).length} i serien om ${esc(b.series)}</p>${seriesOf(b).map(x=>{const had=S.hist.some(h=>h.id===x.id)||S.holds.some(h=>h.id===x.id);return`<div class="row sm" style="padding:6px 0;border-top:1px solid var(--line)"><span>${x.no}. ${x.id===b.id?'<b>'+esc(x.title)+'</b>':esc(x.title)}</span>${had?'<span class="pill ok">Lånt</span>':x.id===b.id?'':`<button class="link" data-book="${x.id}">Se boka</button>`}</div>`}).join('')}</div>`:''}
+  <table style="margin:6px 0 18px"><tbody>${BR.map(r=>{const a=b.avail[r.id],cl=inClosure(r);return`<tr><td>${r.name}</td><td class="n">${cl?'<span class="pill n">Stengt</span>':a[0]>0?`<span class="pill ok">${a[0]} ledig</span>`:'<span class="pill w">Utlånt</span>'}</td></tr>`}).join('')}</tbody></table>
+  ${!anyAvail(b)?`<p class="sm muted">${b.queue} står i kø. Du får beskjed når det er din tur.</p>`:''}
+  <button class="btn primary full" data-res="${id}">Reserver</button>
+  <button class="btn full" style="margin-top:8px" data-wish="${id}" aria-pressed="${S.wishlist.includes(id)}">${S.wishlist.includes(id)?'★ På huskelisten':'☆ Legg på huskelisten'}</button>
+  ${digitalBtns(b)?`<div class="acts" style="margin-top:8px">${digitalBtns(b)}</div>`:''}`;
+}
+function est(b,method,branch){
+  if(method==='post')return anyAvail(b)?'Leveres om 2 til 4 virkedager':'Sendes når det er din tur. Du blir nummer '+(b.queue+1)+' i køen';
+  const r=br(branch);
+  if(b.avail[branch][0]>0&&!inClosure(r))return'Klar i morgen etter 12.00';
+  return anyAvail(b)?'Klar om 2 til 3 dager':'Du blir nummer '+(b.queue+1)+' i køen';
+}
+/* ---------- simulert innlogging (ID-porten-aktig valg: BankID, BankID på mobil, Vipps, MinID) ----------
+   Rent visuelt, for å vise hvordan en ekte løsning kan oppleves. Ekte innlogging krever en sikker
+   backend og registrering hos Digdir (ID-porten) og eventuelt Vipps – ikke noe som kan bygges inn i
+   selve denne siden. Se den tekniske spesifikasjonen for hva en ekte løsning faktisk krever. */
+const LOGIN_METHODS=[
+  {id:'bankid',label:'BankID',sub:'Med kodebrikke eller engangskode',ic:'ID'},
+  {id:'bankid-mobil',label:'BankID på mobil',sub:'Bekreft med BankID-appen på telefonen',ic:'ID'},
+  {id:'vipps',label:'Vipps',sub:'Bekreft i Vipps-appen',ic:'V'},
+  {id:'minid',label:'MinID',sub:'Med engangskode på SMS',ic:'ID'}
+];
+function renderLoginMethods(scope){
+  return LOGIN_METHODS.map(m=>`<button class="opt" data-loginmethod="${m.id}" data-scope="${scope}"><span class="ic" style="font-weight:700">${m.ic}</span><span><h3>${m.label}</h3><p>${m.sub}</p></span></button>`).join('')
+    +`<p class="sm muted" style="text-align:center">Innloggingen er simulert i denne prototypen. En ekte løsning kobler til ID-porten (det offentliges felles innlogging, som dekker BankID, BankID på mobil og MinID) og eventuelt Vipps Innlogging i tillegg, via en sikker backend.</p>`;
+}
+function renderLoginWaiting(methodId){
+  const m=LOGIN_METHODS.find(x=>x.id===methodId)||LOGIN_METHODS[0];
+  const appName=m.id==='vipps'?'Vipps-appen':m.id==='bankid-mobil'?'BankID-appen':'den nye fanen som åpnet seg';
+  return `<div class="card" style="text-align:center;padding:22px 16px">
+    <p class="label" style="margin-bottom:4px">Bekreft med ${esc(m.label)}</p>
+    <div class="serif" style="font-size:19px;font-weight:700;line-height:1.3">Åpne ${esc(appName)} og bekreft innloggingen</div>
+    <div class="typing" style="margin:16px 0 6px" aria-hidden="true"><span></span><span></span><span></span></div>
+    <p class="sm muted" style="margin:0">Vi venter på bekreftelse …</p></div>
+    <button class="btn full" style="margin-top:10px;border:0;background:none" data-act="login-cancel">Avbryt</button>
+    <p class="sm muted" style="text-align:center;margin-bottom:0">Simulert – ingen ekte forespørsel sendes til ${esc(m.label)}.</p>`;
+}
+function shLogin(){
+  if(S.login&&S.login.step==='wait')return renderLoginWaiting(S.login.method);
+  return `<h2 style="font-size:22px;margin-bottom:6px">Logg inn</h2><p class="muted" style="margin-top:0">Biblioteket bruker ID-porten, det offentliges felles innlogging, med Vipps som eget alternativ. Velg hvordan du vil bekrefte hvem du er.</p>`+renderLoginMethods('standalone');
+}
+function shRes(){
+  const R=S.res,b=book(R.id),stp={login:1,method:1,pickup:2,post:2,confirm:3,pay:3,paid:3,done:4}[R.step];
+  const bar=`<div class="steps" aria-hidden="true">${[1,2,3,4].map(i=>`<i class="${i<=stp?'on':''}"></i>`).join('')}</div>`;
+  const head=`<div class="row" style="margin-bottom:14px"><div style="display:flex;gap:12px;align-items:center"><div style="width:44px">${cover(b,'mini')}</div><div><div class="sm muted">Du reserverer</div><div class="serif" style="font-weight:700">${esc(b.title)}</div></div></div></div>`;
+  if(R.step==='login'){
+    if(R.loginStep==='wait')return bar+head+renderLoginWaiting(R.loginMethod);
+    return bar+head+`<h2 style="font-size:22px;margin-bottom:6px">Logg inn for å reservere</h2><p class="muted" style="margin-top:0">Vi husker boka du valgte. Du kommer rett tilbake hit etterpå.</p>`+renderLoginMethods('res');
+  }
+  if(R.step==='method'){
+    const free=BR.filter(r=>b.avail[r.id][0]>0&&!inClosure(r));
+    return bar+head+`<h2 style="font-size:22px;margin-bottom:14px">Hvordan vil du få boka?</h2>
+    <button class="opt" data-m="pickup"><span class="ic">${I.shop}</span><span><h3>Klikk og hent · Gratis</h3><p>Hent boka på hentehylla når det passer deg${free.some(r=>r.mer)?', også i meråpen tid':''}.</p><span class="est">${free.length?'Ledig nå på '+free.map(r=>r.name).join(' og '):'Du får plass i køen'}</span></span></button>
+    <button class="opt" data-m="post"><span class="ic">${I.mail}</span><span><h3>Rett hjem i postkassen · 29 kr</h3><p>Vi sender boka til deg. Ferdig frankert returkonvolutt ligger ved.</p><span class="est">${est(b,'post')}</span></span></button>`;
+  }
+  if(R.step==='pickup')return bar+head+`<h2 style="font-size:22px;margin-bottom:14px">Hvor vil du hente?</h2>
+    ${BR.map(r=>{const cl=inClosure(r);return`<button class="opt" data-pb="${r.id}" aria-pressed="${R.branch===r.id}"><span><h3>${r.name}${cl?' (midlertidig hentepunkt)':''}</h3><p>${r.addr}${r.mer?' · Hentehylla er åpen 07.00 til 22.00':''}</p><span class="est" ${b.avail[r.id][0]>0&&!cl?'':'style="color:var(--muted)"'}>${est(b,'pickup',r.id)}</span></span></button>`}).join('')}
+    <button class="btn primary full" data-act="toconfirm">Fortsett</button>`;
+  if(R.step==='post')return bar+head+`<h2 style="font-size:22px;margin-bottom:14px">Hvor skal vi sende boka?</h2>
+    <div class="card"><p class="label">Adresse fra Folkeregisteret</p>${R.edit?`<input id="addr" value="${esc(S.addr)}" aria-label="Adresse" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--s2);font-size:16px">`:`<div class="big" style="font-size:17px">${esc(S.patron?pname(S.patron):'')}<br>${esc(S.addr)}</div>`}<button class="link" data-act="${R.edit?'saveaddr':'editaddr'}">${R.edit?'Bruk denne adressen':'Send til en annen adresse'}</button></div>
+    <div class="sum"><div><span>Levering</span><span>${est(b,'post')}</span></div><div><span>Pris</span><span>29 kr</span></div><div><span>Retur</span><span>Ferdig frankert konvolutt</span></div></div>
+    <button class="btn primary full" data-act="toconfirm">Fortsett</button>`;
+  if(R.step==='confirm'){
+    const where=R.method==='post'?S.addr:br(R.branch).name;
+    return bar+head+`<h2 style="font-size:22px;margin-bottom:14px">Se over og bekreft</h2>
+    <div class="sum"><div><span>Bok</span><span>${esc(b.title)}</span></div><div><span>Levering</span><span>${R.method==='post'?'Rett hjem i postkassen':'Klikk og hent'}</span></div><div><span>${R.method==='post'?'Adresse':'Hentested'}</span><span>${esc(where)}</span></div><div><span>Når</span><span>${est(b,R.method,R.branch)}</span></div><div><span>Varsel</span><span>${S.notifyChannel==='push'?'Push i appen':'SMS'+(S.patron?' til '+esc(S.patron.tlf):'')}</span></div><div><span>Pris</span><span>${R.method==='post'?'29 kr':'Gratis'}</span></div></div>
+    ${R.cancelled?'<p class="sm" style="color:var(--warn);font-weight:700;margin-top:0">Betalingen ble avbrutt. Ingenting er trukket.</p>':''}<button class="btn primary full" data-act="${R.method==='post'?'pay':'confirm'}">${R.method==='post'?'Betal 29 kr med Vipps':'Bekreft reservasjon'}</button><button class="btn full" style="margin-top:10px;border:0;background:none" data-act="back">Endre</button>`;
+  }
+  if(R.step==='pay')return bar+head+`<div class="card" style="text-align:center;padding:22px 16px">
+    <p class="label" style="margin-bottom:4px">Betaling med Vipps</p>
+    <div class="serif" style="font-size:40px;font-weight:700;line-height:1.1">29 kr</div>
+    <div class="muted sm">til Lindevik bibliotek for Rett hjem i postkassen</div>
+    <div class="typing" style="margin:16px 0 10px" aria-hidden="true"><span></span><span></span><span></span></div>
+    <p style="margin:0">Vi har sendt en betalingsforespørsel til Vipps${S.patron?' på '+esc(S.patron.tlf):''}. Åpne Vipps på telefonen og godkjenn betalingen.</p></div>
+    <button class="btn primary full" data-act="payok">Godkjenn i Vipps</button>
+    <button class="btn full" style="margin-top:10px;border:0;background:none" data-act="paycancel">Avbryt betalingen</button>
+    <p class="sm muted" style="text-align:center;margin-bottom:0">Betalingen er simulert. Ingen penger trekkes.</p>`;
+  if(R.step==='paid')return bar+head+`<div class="done"><div class="ok">${I.check}</div><h2 style="font-size:22px">Betalingen er godkjent</h2><p class="muted">Vi fullfører reservasjonen.</p></div>`;
+  return bar+`<div class="done"><div class="ok">${I.check}</div><h2 class="serif" style="font-size:26px">Boka er reservert</h2><p class="muted">${R.method==='post'?'Vi sender «'+esc(b.title)+'» til '+esc(S.addr)+'.':'Vi gir beskjed på SMS når «'+esc(b.title)+'» står klar på '+br(R.branch).name+'.'}</p></div>
+  <div class="sum"><div><span>Status</span><span>${est(b,R.method,R.branch)}</span></div>${R.method==='post'?'<div><span>Betalt</span><span>29 kr med Vipps</span></div>':''}<div><span>Avbestille</span><span>${R.method==='post'?'Gratis til boka er sendt':'Når som helst under Mine lån'}</span></div></div>
+  ${(()=>{const nx=b.series&&seriesOf(b).find(x=>x.no===b.no+1);return nx?`<div class="card" style="display:flex;gap:12px;align-items:center"><div style="width:44px;flex:none">${cover(nx,'mini')}</div><div style="flex:1"><p class="label" style="margin:0">Neste i serien</p><div class="serif" style="font-weight:700">${esc(nx.title)}</div><button class="link" data-res="${nx.id}">Reserver bok ${nx.no} også</button></div></div>`:''})()}
+  <button class="btn primary full" data-act="toloans">Se mine reservasjoner</button><button class="btn full" style="margin-top:10px" data-act="tochat">Tilbake til chatten</button>`;
+}
+
+/* ---------- presentasjonspanel ---------- */
+function vGuide(){
+  const name=S.patron?S.patron.fn:'Brukeren';
+  const steps=[name+' åpner appen','Spør bibliotekhjelperen','Får anbefalinger','Velger en bok','Logger inn','Velger Klikk og hent eller Rett hjem','Betaler med Vipps ved Rett hjem og får kvittering','Får varsel når boka er klar'];
+  return `<h2>Fra spørsmål til bok i hånda</h2><p>Kundereisen i prototypen. Følg stegene i appen ved siden av.</p>
+  <ol>${steps.map((s,i)=>{const n=i+1,c=n<S.journey?'done':n===S.journey?'now':'';return`<li class="${c}"><i>${n<S.journey?'✓':n}</i>${s}</li>`}).join('')}</ol>
+  <div class="btns">${S.kids.length?`<button class="btn" data-school="1">Simuler skolebesøk for ${esc(S.kids[0].name)}</button>`:''}<button class="btn primary" data-chip="Anbefal en spennende krim som ikke er for blodig">Start med et spørsmål</button><button class="btn" data-reset="1">Start på nytt</button></div>`;
+}
+
+/* ---------- rendering ---------- */
+function render(){
+  const v=$('view');
+  v.className=S.tab==='chat'?'nochrome':'';
+  v.innerHTML={home:vHome,chat:vChat,minside:vMinSide,events:vEvents,more:vMore,digital:vDigital,tjenester:vTjenester}[S.tab]();
+  if(v._tab!==S.tab){v.scrollTop=0;v._tab=S.tab}
+  const ready=S.holds.filter(x=>x.ready).length;
+  $('tabbar').innerHTML=[['home','Hjem'],['chat','Spør'],['minside','Min side'],['events','Hva skjer'],['more','Mer']].map(([k,l])=>`<button data-go="${k}" ${S.tab===k?'aria-current="page"':''}>${I[k==='events'?'cal':k==='minside'?'loans':k]}${l}${k==='minside'&&ready?`<span class="badge">${ready}</span>`:''}</button>`).join('');
+  const wasOpen=!!$('sheet').firstChild;$('sheet').innerHTML=S.sheet?`<div class="sheet-bg${wasOpen?'':' anim'}" data-close="1"><div class="sheet" role="dialog" aria-modal="true"><div class="grip"></div>${S.sheet==='book'?shBook(S.bookId):S.sheet==='cal'?shCal(S.calId):S.sheet==='login'?shLogin():S.sheet==='svc'?shService(S.svcId):S.sheet==='reader'?shReader(S.readId):S.sheet==='player'?shPlayer(S.readId):shRes()}</div></div>`:'';
+  $('guide').innerHTML=vGuide();
+  const m=$('msgs');if(m)m.scrollTop=m.scrollHeight;
+}
+function go(t){S.tab=t;S.sheet=null;render()}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2600)}
+function notify(title,text){const n=$('notif');n.innerHTML=`<span class="app">L</span><span><b>${esc(title)}</b><span>${esc(text)}</span></span>`;n.classList.add('show');clearTimeout(n._t);n._t=setTimeout(()=>n.classList.remove('show'),6000)}
+/* Felles varslingsvei: alt havner i Beskjeder uansett kanal, og vises i tillegg som
+   enten en push-boble (notify) eller en SMS-aktig toast, etter hva brukeren har valgt.
+   Simulert – ingen ekte push eller SMS sendes. */
+function addMessage(kind,title,text){
+  S.messages.unshift({id:'m'+Date.now()+Math.floor(Math.random()*1000),kind,title,text,when:new Date(),read:false});
+  if(S.notifyChannel==='push')notify(title,text);
+  else toast('SMS'+(S.patron?' til '+S.patron.tlf:'')+': '+text);
+}
+function timeAgo(d){const diff=Date.now()-d.getTime(),m=Math.floor(diff/60000);if(m<1)return'nettopp';if(m<60)return m+' min siden';const h=Math.floor(m/60);if(h<24)return h+' t siden';return dlong(d)}
+function toggleWish(id){const i=S.wishlist.indexOf(id);if(i>-1){S.wishlist.splice(i,1);toast('Fjernet fra huskelisten')}else{S.wishlist.push(id);toast('Lagt på huskelisten')}render()}
+function startRes(id){S.res={id,step:S.logged?'method':'login',branch:null,method:null};S.sheet='res';step(4);render()}
+
+function confirmRes(){
+  const R=S.res;
+    const b=book(R.id),avail=R.method==='post'?anyAvail(b):(b.avail[R.branch][0]>0&&!inClosure(br(R.branch)));
+    const h={id:R.id,method:R.method,branch:R.branch,status:est(b,R.method,R.branch),ready:false,hid:'h'+Date.now()+Math.floor(Math.random()*1000)};
+    S.holds.unshift(h);R.step='done';step(7);render();
+    clearTimeout(window._nt);
+    window._nt=setTimeout(()=>{
+      if(!S.holds.includes(h))return;
+      S.notifWho=null;
+      if(R.method==='post'){h.status=anyAvail(b)?'Sendt i posten':'Du er nummer 1 i køen';h.sent=anyAvail(b);addMessage('info','Lindevik bibliotek',anyAvail(b)?'«'+b.title+'» er sendt i posten i dag. Den kommer om et par dager.':'Du er nå først i køen for «'+b.title+'».')}
+      else if(avail){h.status='Klar til henting · hentenummer 14';h.ready=true;h.needsConfirm=true;h.confirmBy=add(new Date(),3);addMessage('ready','Lindevik bibliotek','«'+b.title+'» står klar på '+br(R.branch).name+'. Hentenummer 14. Bekreft i appen innen tre dager at du fortsatt vil ha den, ellers går den videre til neste på ventelisten.')}
+      else{h.status='Sendes til '+br(R.branch).name;addMessage('info','Lindevik bibliotek','«'+b.title+'» er på vei til '+br(R.branch).name+'.')}
+      step(8);render();
+    },4000);
+}
+
+/* ---------- hendelser ---------- */
+document.addEventListener('submit',e=>{
+  const f=e.target.closest('[data-f]');if(!f)return;e.preventDefault();
+  const q=f.q.value;f.q.value='';send(q);
+});
+document.addEventListener('click',e=>{
+  const el=e.target.closest('button,[data-close]');if(!el)return;
+  const d=el.dataset;
+  if(d.close!==undefined&&e.target!==el)return;
+  if(d.close){clearTimeout(window._loginT);S.sheet=null;S.login=null;render();return}
+  if(el.id==='notif'){el.classList.remove('show');if(S.notifWho){S.who=S.notifWho;S.notifWho=null}go('minside');return}
+  if(d.chip){send(d.chip);return}
+  if(d.go){go(d.go);return}
+  if(d.br){S.branch=d.br;render();return}
+  if(d.ev){S.ev=d.ev;render();return}
+  if(d.book){S.bookId=d.book;S.sheet='book';step(4);render();return}
+  if(d.res){startRes(d.res);return}
+  if(d.login){S.sheet='login';S.login={step:'choose',method:null};render();return}
+  if(d.loginmethod){
+    const method=d.loginmethod;
+    if(d.scope==='res'){
+      S.res.loginStep='wait';S.res.loginMethod=method;render();
+      clearTimeout(window._loginT);
+      window._loginT=setTimeout(()=>{
+        if(S.res&&S.res.step==='login'&&S.res.loginStep==='wait'){S.logged=true;step(5);S.res.step='method';S.res.loginStep=null;render()}
+      },1600);
+    }else{
+      S.login={step:'wait',method};render();
+      clearTimeout(window._loginT);
+      window._loginT=setTimeout(()=>{
+        if(S.sheet==='login'&&S.login&&S.login.step==='wait'){S.logged=true;S.sheet=null;S.login=null;toast('Du er logget inn som '+pname(S.patron));render()}
+      },1600);
+    }
+    return;
+  }
+  if(d.act==='login-cancel'){
+    clearTimeout(window._loginT);
+    if(S.sheet==='login'){S.sheet=null;S.login=null}
+    else if(S.res){S.res.loginStep=null;S.res.loginMethod=null}
+    render();return;
+  }
+  if(d.cal){S.calId=+d.cal;S.sheet='cal';render();return}
+  if(d.sign){S.signed[d.sign]=true;toast('Du er påmeldt. Vi minner deg på det dagen før.');render();return}
+  if(d.reset){clearTimeout(window._nt);fresh();render();toast('Demoen er startet på nytt');return}
+  if(d.hist){if(d.hist==='clear'){S.hist=[];toast('Lånehistorikken er slettet')}else{S.useHist=d.hist==='on';toast(S.useHist?'Du får nå anbefalinger basert på det du har lånt':'Lånehistorikken brukes ikke lenger')}render();return}
+  if(d.who){S.who=d.who;$('view')._tab=null;render();return}
+  if(d.renewkids){const now=new Date();S.kids.forEach(k=>k.loans.forEach(l=>l.due=add(now,28)));toast('Alle lånene til barna er fornyet i fire uker');render();return}
+  if(d.lost){const k=S.kids.find(x=>x.id===d.lost);k.lost=true;toast('Det fysiske kortet til '+k.name+' er sperret. Nytt kort kan hentes i skranken.');render();return}
+  if(d.school){
+    if(S.schoolDone){toast('Skolebesøket er allerede simulert');return}
+    if(!S.kids.length){toast('Denne brukeren har ingen registrerte barn. Bytt bruker i Min side for å prøve dette.');return}
+    S.schoolDone=true;S.logged=true;const k=S.kids[0];
+    k.loans.unshift({title:'Romskipet Tusenfryd',author:'Mia Berg',due:add(new Date(),21),src:'Skolebesøk med 4B, Lindevik skole',c:['#1D2B3A','#F3887C']},{title:'Fotballsommer',author:'Ali Haddad',due:add(new Date(),21),src:'Skolebesøk med 4B, Lindevik skole',c:['#4B6B5A','#86B9C6']});
+    S.notifWho=k.id;addMessage('info','Lindevik bibliotek',k.name+' lånte 2 bøker med lånekortet sitt på skolebesøket i dag. Leveres innen '+dlong(k.loans[0].due)+'.');render();return;
+  }
+  if(d.notifych){S.notifyChannel=d.notifych;toast('Varsler sendes nå på '+(d.notifych==='push'?'push i appen':'SMS'));render();return}
+  if(d.wish){toggleWish(d.wish);return}
+  if(d.confirmhold){const h=S.holds.find(x=>x.hid===d.confirmhold);if(h){h.needsConfirm=false;h.confirmed=true;addMessage('info','Lindevik bibliotek','Du har bekreftet at du fortsatt vil ha «'+book(h.id).title+'». Den ligger klar til henting.')}render();return}
+  if(d.releasehold){const idx=S.holds.findIndex(x=>x.hid===d.releasehold);if(idx>-1){const t=book(S.holds[idx].id).title;S.holds.splice(idx,1);addMessage('info','Lindevik bibliotek','Reservasjonen din på «'+t+'» er kansellert og tilbudt til neste på ventelisten.')}render();return}
+  if(d.svc){S.sheet='svc';S.svcId=d.svc;render();return}
+  if(d.openread){S.sheet=d.kind==='lyd'?'player':'reader';S.readId=d.openread;render();return}
+  if(d.digitallend){
+    const id=d.digitallend,kind=d.kind;
+    if(!S.digitalLoans.some(x=>x.id===id&&x.kind===kind)){S.digitalLoans.unshift({id,kind,since:new Date()});addMessage('info','Lindevik bibliotek','Du har lånt «'+book(id).title+'» som '+(kind==='lyd'?'lydbok':'e-bok')+'.')}
+    S.readId=id;S.sheet=kind==='lyd'?'player':'reader';render();return;
+  }
+  if(d.renew){
+    const own=S.who==='kari'?S.loans:S.kids.find(k=>k.id===S.who).loans;
+    const now=new Date(),list=d.renew==='all'?own:[own[+d.renew]];
+    list.forEach(l=>l.due=add(now,28));
+    toast(list.length>1?'Alle lån er fornyet i fire uker':'Fornyet til '+dlong(list[0].due));render();return;
+  }
+  if(d.m){S.res.method=d.m;step(6);
+    if(d.m==='pickup'){const b=book(S.res.id),f=BR.find(r=>b.avail[r.id][0]>0&&!inClosure(r));S.res.branch=(f||BR[1]).id;S.res.step='pickup'}else S.res.step='post';
+    render();return}
+  if(d.pb){S.res.branch=d.pb;render();return}
+  const a=d.act;if(!a)return;
+  if(a==='addcal'){S.cal[S.calId]=true;S.sheet=null;toast('Lagt i kalenderen. Du får en påminnelse dagen før.');render();return}
+  if(a==='bookservice'){const s=SERVICES.find(x=>x.id===S.svcId);S.bookings.push({svc:S.svcId,when:add(new Date(),1)});S.sheet=null;addMessage('info','Lindevik bibliotek','Du har booket «'+s.title+'» på '+br(s.br).name+'. '+dlong(add(new Date(),1))+', kl. 14.00.');render();return}
+  if(a==='playsim'){const bar=$('playerbar');if(bar)requestAnimationFrame(()=>bar.style.width='92%');return}
+  const R=S.res;
+  if(a==='editaddr'){R.edit=true;render();setTimeout(()=>$('addr')&&$('addr').focus(),30);return}
+  if(a==='saveaddr'){const v=$('addr').value.trim();if(v)S.addr=v;R.edit=false;render();return}
+  if(a==='toconfirm'){if(R.edit){const v=$('addr').value.trim();if(v)S.addr=v;R.edit=false}R.step='confirm';render();return}
+  if(a==='back'){R.step=R.method;render();return}
+  if(a==='confirm'){confirmRes();return}
+  if(a==='pay'){R.step='pay';R.cancelled=false;render();return}
+  if(a==='paycancel'){R.step='confirm';R.cancelled=true;render();return}
+  if(a==='payok'){R.step='paid';render();setTimeout(()=>{if(S.res===R&&R.step==='paid'){R.vipps=true;confirmRes()}},1400);return}
+  if(a==='toloans'){go('minside');return}
+  if(a==='tochat'){go('chat');return}
+});
+document.addEventListener('change',e=>{
+  const el=e.target.closest('[data-patronswitch]');if(!el)return;
+  const p=PATRONS.find(x=>x.id===el.value);if(p){applyPatron(p);toast('Byttet demobruker til '+pname(p));render()}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.sheet){clearTimeout(window._loginT);S.sheet=null;S.login=null;render()}});
+
+fresh();render();
+}
+</script>
+</body>
+</html>
